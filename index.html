@@ -1,4 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Votou · o que o Congresso decidiu</title>
 <meta name="description" content="Votou: acompanhe as votações, a pauta e as propostas da Câmara e do Senado em linguagem simples.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,6 +34,7 @@ a{color:inherit}
 
 /* Barra superior */
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:4px 6px 18px}
+.logo{height:22px;width:auto;display:block;color:var(--ink)}.logo-h{margin:0;font-size:inherit}
 .brand{font-weight:500;letter-spacing:.04em;text-transform:uppercase;font-size:.95rem;white-space:nowrap}
 .seg{display:flex;background:var(--card-2);border-radius:999px;padding:4px;gap:2px;box-shadow:0 0 0 1px var(--line) inset}
 .seg a,.seg button{font:400 .9rem var(--font);color:var(--ink);text-decoration:none;border:0;background:none;padding:7px 18px;border-radius:999px;cursor:pointer;white-space:nowrap}
@@ -275,7 +277,7 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 </style></head><body>
 <div class="app">
 <aside class="side" id="side" aria-label="Menu e filtros">
-  <div class="brand"><span>Votou</span><button class="iconbtn" id="closeSide" type="button" aria-label="Fechar menu" hidden><span data-i="_x"></span></button></div>
+  <div class="brand"><h1 class="logo-h"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2545 524" role="img" aria-label="Votou"><title>Votou</title><path fill="currentColor" d="M787.0 524.0Q861.0 524.0 919.0 490.5Q977.0 457.0 1009.0 398.0Q1041.0 339.0 1041.0 262.0Q1041.0 185.0 1008.5 126.0Q976.0 67.0 918.0 33.5Q860.0 0.0 785.0 0.0Q710.0 0.0 652.0 33.5Q594.0 67.0 561.5 126.0Q529.0 185.0 529.0 262.0Q529.0 339.0 562.0 398.0Q595.0 457.0 653.5 490.5Q712.0 524.0 787.0 524.0ZM1766.0 524.0Q1840.0 524.0 1898.0 490.5Q1956.0 457.0 1988.0 398.0Q2020.0 339.0 2020.0 262.0Q2020.0 185.0 1987.5 126.0Q1955.0 67.0 1897.0 33.5Q1839.0 0.0 1764.0 0.0Q1689.0 0.0 1631.0 33.5Q1573.0 67.0 1540.5 126.0Q1508.0 185.0 1508.0 262.0Q1508.0 339.0 1541.0 398.0Q1574.0 457.0 1632.5 490.5Q1691.0 524.0 1766.0 524.0ZM207.0 512.0H320.0L526.0 12.0H410.0L263.0 384.0L115.0 12.0H0.0ZM2226.0 512.0H2339.0L2545.0 12.0H2429.0L2282.0 384.0L2134.0 12.0H2019.0ZM1055.0 112.0H1219.0V512.0H1331.0V112.0H1495.0V12.0H1055.0ZM643.0 262.0Q643.0 215.0 661.0 179.0Q679.0 143.0 711.0 123.0Q743.0 103.0 785.0 103.0Q827.0 103.0 859.0 123.5Q891.0 144.0 909.5 179.5Q928.0 215.0 928.0 262.0ZM1766.0 421.0Q1724.0 421.0 1691.5 400.5Q1659.0 380.0 1640.5 344.5Q1622.0 309.0 1622.0 262.0H1907.0Q1907.0 309.0 1889.0 344.5Q1871.0 380.0 1839.0 400.5Q1807.0 421.0 1766.0 421.0Z"/></svg></h1><button class="iconbtn" id="closeSide" type="button" aria-label="Fechar menu" hidden><span data-i="_x"></span></button></div>
   <div><h4>Buscar</h4><input id="q" class="search" type="search" placeholder="6x1, MEI, PLP 299…" aria-label="Buscar por assunto, número ou autor"></div>
   <div><h4>Casa</h4><div class="seg" id="casas" role="group" aria-label="Filtrar por casa"></div></div>
   <div><h4>Situação</h4><div class="flist" id="sits" role="group" aria-label="Filtrar por situação"></div></div>
@@ -296,7 +298,7 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
   </div>
 </nav>
 <main class="main" id="topo">
-  <div class="mbar"><b class="brand">Votou</b><button class="iconbtn" id="openSide" type="button"><span data-i="_filter"></span>Filtros</button></div>
+  <div class="mbar"><b class="brand"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2545 524" role="img" aria-label="Votou"><title>Votou</title><path fill="currentColor" d="M787.0 524.0Q861.0 524.0 919.0 490.5Q977.0 457.0 1009.0 398.0Q1041.0 339.0 1041.0 262.0Q1041.0 185.0 1008.5 126.0Q976.0 67.0 918.0 33.5Q860.0 0.0 785.0 0.0Q710.0 0.0 652.0 33.5Q594.0 67.0 561.5 126.0Q529.0 185.0 529.0 262.0Q529.0 339.0 562.0 398.0Q595.0 457.0 653.5 490.5Q712.0 524.0 787.0 524.0ZM1766.0 524.0Q1840.0 524.0 1898.0 490.5Q1956.0 457.0 1988.0 398.0Q2020.0 339.0 2020.0 262.0Q2020.0 185.0 1987.5 126.0Q1955.0 67.0 1897.0 33.5Q1839.0 0.0 1764.0 0.0Q1689.0 0.0 1631.0 33.5Q1573.0 67.0 1540.5 126.0Q1508.0 185.0 1508.0 262.0Q1508.0 339.0 1541.0 398.0Q1574.0 457.0 1632.5 490.5Q1691.0 524.0 1766.0 524.0ZM207.0 512.0H320.0L526.0 12.0H410.0L263.0 384.0L115.0 12.0H0.0ZM2226.0 512.0H2339.0L2545.0 12.0H2429.0L2282.0 384.0L2134.0 12.0H2019.0ZM1055.0 112.0H1219.0V512.0H1331.0V112.0H1495.0V12.0H1055.0ZM643.0 262.0Q643.0 215.0 661.0 179.0Q679.0 143.0 711.0 123.0Q743.0 103.0 785.0 103.0Q827.0 103.0 859.0 123.5Q891.0 144.0 909.5 179.5Q928.0 215.0 928.0 262.0ZM1766.0 421.0Q1724.0 421.0 1691.5 400.5Q1659.0 380.0 1640.5 344.5Q1622.0 309.0 1622.0 262.0H1907.0Q1907.0 309.0 1889.0 344.5Q1871.0 380.0 1839.0 400.5Q1807.0 421.0 1766.0 421.0Z"/></svg></b><button class="iconbtn" id="openSide" type="button"><span data-i="_filter"></span>Filtros</button></div>
 
   <div class="hero">
     <article class="card dark">
