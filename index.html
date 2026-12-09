@@ -1,0 +1,770 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vigia do Congresso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap">
+<style>
+/* Visual: grade "bento" de cartões arredondados sem borda, fundo quase branco, rótulos pequenos em maiúsculas,
+   números grandes e finos, botões em pílula. Destaques em cartões escuros. */
+:root{
+  --page:#e8e8e5; --card:#f6f6f4; --card-2:#ffffff; --ink:#151515; --muted:#8b8b88; --soft:#5f5f5c; --line:#dcdcd8;
+  --dark:#141414; --dark-2:#1f1f1f; --dark-ink:#f2f2f0; --dark-muted:#8f8f8c; --dark-line:#2e2e2e;
+  --camara:#2f8a5b; --senado:#3d6fd1; --sim:#3cc495; --nao:#c2410c; --abs:#8a63d2; --voto-o:#8f8f8b; --sim-ink:#0a6b4f; --nao-ink:#b93d0c; --neutro:#cfcfcb;
+  --r:18px; --gap:8px;
+  --font:"Geist","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --page:#0c0c0c; --card:#171717; --card-2:#1d1d1d; --ink:#efefec; --muted:#8a8a87; --soft:#b2b2ae; --line:#2b2b2b;
+  --dark:#f3f3f0; --dark-2:#e6e6e2; --dark-ink:#141414; --dark-muted:#6b6b68; --dark-line:#d6d6d2;
+  --camara:#5cc590; --senado:#7fa9ee; --sim:#3cc495; --nao:#c2410c; --abs:#8a63d2; --voto-o:#8f8f8b; --sim-ink:#8ff0c8; --nao-ink:#ff9a66; --neutro:#3a3a3a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --page:#0c0c0c; --card:#171717; --card-2:#1d1d1d; --ink:#efefec; --muted:#8a8a87; --soft:#b2b2ae; --line:#2b2b2b;
+  --dark:#f3f3f0; --dark-2:#e6e6e2; --dark-ink:#141414; --dark-muted:#6b6b68; --dark-line:#d6d6d2;
+  --camara:#5cc590; --senado:#7fa9ee; --sim:#3cc495; --nao:#c2410c; --abs:#8a63d2; --voto-o:#8f8f8b; --sim-ink:#8ff0c8; --nao-ink:#ff9a66; --neutro:#3a3a3a; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--page);color:var(--ink);font:400 15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--senado);outline-offset:2px}
+.frame{max-width:1360px;margin:0 auto;padding:10px 16px 48px}
+.shell{background:var(--card);border-radius:28px;padding:18px 18px 24px}
+
+/* Barra superior */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:4px 6px 18px}
+.brand{font-weight:500;letter-spacing:.04em;text-transform:uppercase;font-size:.95rem;white-space:nowrap}
+.seg{display:flex;background:var(--card-2);border-radius:999px;padding:4px;gap:2px;box-shadow:0 0 0 1px var(--line) inset}
+.seg a,.seg button{font:400 .9rem var(--font);color:var(--ink);text-decoration:none;border:0;background:none;padding:7px 18px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.seg [aria-current="true"],.seg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.upd{justify-self:end;display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);white-space:nowrap}
+.upd i{width:7px;height:7px;border-radius:50%;background:var(--neutro)}
+.upd.live i{background:var(--camara)}
+@media (max-width:760px){.top{grid-template-columns:1fr auto}.top nav{grid-column:1/-1;grid-row:2;justify-self:start;overflow-x:auto;max-width:100%}}
+
+/* Título + filtros */
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;padding:6px 6px 14px}
+.head h1{font:300 clamp(2.2rem,5vw,3.2rem)/1 var(--font);margin:0;letter-spacing:-.02em}
+.pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{font:400 .88rem var(--font);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.pill b{font-weight:400;font-size:.75rem;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--page);display:inline-grid;place-items:center;font-variant-numeric:tabular-nums}
+.pill[aria-pressed="true"]{background:var(--soft);border-color:var(--soft);color:var(--card)}
+.pill[aria-pressed="true"] b{background:var(--ink);color:var(--card)}
+.pills.sm .pill{font-size:.8rem;padding:4px 6px 4px 11px}
+.pills.sm .pill b{height:19px;min-width:19px;font-size:.7rem}
+.search{margin-left:auto;flex:1 1 220px;max-width:360px;min-width:0;font:400 .9rem var(--font);color:var(--ink);background:var(--card-2);border:1px solid var(--line);border-radius:999px;padding:9px 16px}
+.sub{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:0 6px 14px}
+.sub>span{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* Seções e grade */
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:26px 6px 10px}
+.sec h2{font:300 1.7rem/1.1 var(--font);margin:0;letter-spacing:-.01em}
+.sec p{margin:0;color:var(--muted);font-size:.85rem;max-width:52ch;text-align:right}
+@media (max-width:760px){.sec{flex-direction:column;align-items:flex-start}.sec p{text-align:left}}
+.bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);align-items:stretch}
+@media (max-width:1000px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.bento{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card-2);border-radius:var(--r);padding:14px 16px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.wide{grid-column:span 2}
+.card.tall{grid-row:span 2}
+@media (max-width:640px){.card.wide{grid-column:auto}.card.tall{grid-row:auto}}
+.card.dark{background:var(--dark);color:var(--dark-ink)}
+.card.dark .lab,.card.dark .muted,.card.dark .ofc,.card.dark .note,.card.dark .plainlist,.card.dark .steps{color:var(--dark-muted)}
+.lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.lab .c{display:inline-flex;align-items:center;gap:6px}
+.lab .c::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--camara)}
+.lab .c.S::before{background:var(--senado)}
+.st{font-weight:500;letter-spacing:.06em}
+.st.R{color:var(--nao-ink)}
+.big{font:300 clamp(2.6rem,5vw,3.6rem)/1 var(--font);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:6px 0 0}
+.big small{font-size:.42em;color:var(--muted);letter-spacing:0;margin:0 .35em}
+.card.dark .big small{color:var(--dark-muted)}
+.plain{margin:0;font:400 1.08rem/1.35 var(--font);overflow-wrap:anywhere;text-wrap:pretty}
+.card.feat .plain{font-size:1.35rem;font-weight:300;line-height:1.3}
+.dec,.note{margin:0;font-size:.88rem;color:var(--soft);overflow-wrap:anywhere}
+.card.dark .dec{color:var(--dark-muted)}
+.muted{color:var(--muted);font-size:.82rem;margin:0;overflow-wrap:anywhere}
+.what{margin:0;font-weight:500;font-size:.9rem}
+.plainlist{margin:0;padding-left:16px;font-size:.88rem;color:var(--soft);display:flex;flex-direction:column;gap:4px}
+.grow{flex:1}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.foot .ttl{font-size:1.05rem;font-weight:400;font-variant-numeric:tabular-nums}
+.foot .ttl small{display:block;font-size:.75rem;color:var(--muted)}
+.card.dark .foot .ttl small{color:var(--dark-muted)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.btn{font:400 .85rem var(--font);color:var(--ink);background:var(--card-2);border:1px solid var(--line);border-radius:999px;padding:7px 15px;text-decoration:none;white-space:nowrap;cursor:pointer}
+.card .btn{background:transparent}
+.card.dark .btn{color:var(--dark-ink);border-color:var(--dark-line)}
+.card.dark .btn.pri{background:var(--dark-ink);color:var(--dark);border-color:var(--dark-ink)}
+.btn.pri{background:var(--ink);color:var(--card-2);border-color:var(--ink)}
+.tally{display:flex;height:6px;border-radius:999px;overflow:hidden;background:var(--neutro)}
+.card.dark .tally{background:var(--dark-line)}
+.tally .s{background:var(--sim)} .tally .n{background:var(--nao)}
+.vbtns{display:flex;flex-wrap:wrap;gap:6px}
+.vbtn{font:400 .78rem var(--font);color:inherit;background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer;font-variant-numeric:tabular-nums}
+.card.dark .vbtn{border-color:var(--dark-line)}
+.vbtn.s::before,.vbtn.n::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--sim)}
+.vbtn.n::before{background:transparent;box-shadow:inset 0 0 0 2px var(--nao)}
+.vbtn[aria-expanded="true"]{background:var(--ink);color:var(--card-2);border-color:var(--ink)}
+.card.dark .vbtn[aria-expanded="true"]{background:var(--dark-ink);color:var(--dark)}
+.vlist{font-size:.82rem;border-top:1px solid var(--line);padding-top:10px}
+.card.dark .vlist{border-color:var(--dark-line)}
+.vlist p{margin:0 0 8px;color:var(--muted)}
+.vlist ul{list-style:none;margin:0;padding:0;columns:2 150px;column-gap:16px}
+.vlist li{break-inside:avoid;padding:1px 0}
+.vlist li small{color:var(--muted);font-size:.72rem}
+.ofc{font-size:.8rem;color:var(--muted)}
+.ofc summary{cursor:pointer;width:fit-content}
+.ofc p,.ofc ol{margin:6px 0 0;overflow-wrap:anywhere}
+.steps{padding-left:18px;font-size:.82rem}
+.empty{grid-column:1/-1;color:var(--muted);padding:22px;border:1px dashed var(--line);border-radius:var(--r);text-align:center}
+.stat .big{margin:0}
+.stat .muted{margin-top:auto}
+.gloss dt{font-weight:500}
+.gloss dd{margin:4px 0 0;color:var(--soft);font-size:.88rem}
+@media (max-width:640px){
+  .frame{padding:8px 8px 32px}.shell{padding:12px 10px 18px;border-radius:22px}
+  #nums{grid-template-columns:repeat(2,minmax(0,1fr))}#nums .card:first-child{grid-column:1/-1}
+  #nums .big{font-size:2rem}
+  .sub{flex-wrap:nowrap}.sub .pills{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .search{max-width:none}
+}
+footer{font-size:.8rem;color:var(--muted);padding:26px 6px 0;max-width:80ch}
+
+/* ---- v3: menu lateral, ícones, hemiciclo, termômetro ---- */
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);gap:8px;max-width:1480px;margin:0 auto;padding:8px}
+.side{position:sticky;top:8px;align-self:start;max-height:calc(100vh - 16px);overflow:auto;background:var(--card);border-radius:24px;padding:18px 14px;display:flex;flex-direction:column;gap:18px;scrollbar-width:thin}
+.main{background:var(--card);border-radius:24px;padding:14px 16px 28px;min-width:0}
+.side .brand{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px}
+.side h4{margin:0 0 6px;padding:0 8px;font:500 .68rem var(--font);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.nav,.flist{display:flex;flex-direction:column;gap:2px}
+.nav a,.fbtn{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;font:400 .9rem var(--font);color:var(--ink);text-decoration:none;background:none;border:0;cursor:pointer;text-align:left;width:100%}
+.nav a:hover,.fbtn:hover{background:var(--card-2)}
+.fbtn .n{margin-left:auto;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.fbtn[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.fbtn[aria-pressed="true"] .n{color:inherit;opacity:.7}
+.fbtn .dot{width:8px;height:8px;border-radius:50%;flex:none;margin:0 3px}
+.ico{width:18px;height:18px;flex:none}
+.side .seg{width:100%}.side .seg button{flex:1;padding:7px 6px}
+.side .search{max-width:none;width:100%;margin:0}
+.clear{font:400 .8rem var(--font);color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0 8px;text-align:left}
+.mbar{display:none}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr);padding:6px}
+  .side{position:fixed;inset:0 auto 0 0;width:min(86vw,320px);max-height:none;height:100%;border-radius:0 24px 24px 0;z-index:50;transform:translateX(-105%);transition:transform .25s ease;box-shadow:0 0 0 100vmax rgba(0,0,0,0)}
+  .side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  .mbar{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:20;background:var(--card);border-radius:0 0 18px 18px;padding:10px 12px;margin:-14px -16px 10px}
+  .main{padding:14px 12px 24px;border-radius:20px}
+}
+@media (prefers-reduced-motion:reduce){.side{transition:none}}
+.iconbtn{display:inline-flex;align-items:center;gap:6px;font:400 .85rem var(--font);color:var(--ink);background:var(--card-2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
+/* Herói */
+.hero{display:grid;grid-template-columns:2fr 1fr 1fr;gap:var(--gap)}
+@media (max-width:1100px){.hero{grid-template-columns:1fr 1fr}.hero .card:first-child{grid-column:1/-1}}
+@media (max-width:640px){.hero{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:auto}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi .big{font-size:clamp(2.4rem,4.4vw,3.4rem)}
+.kpi span{display:block;font-size:.78rem;color:var(--dark-muted);margin-top:4px}
+.card:not(.dark) .kpi span{color:var(--muted)}
+.hero h2{font:300 clamp(1.5rem,2.6vw,2rem)/1.15 var(--font);margin:0;letter-spacing:-.01em}
+.datebox{display:flex;align-items:baseline;gap:10px}
+.datebox .big{font-size:clamp(3rem,6vw,4.4rem)}
+.tag{display:inline-flex;align-items:center;gap:6px;font:500 .72rem var(--font);letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--page);color:var(--soft)}
+.card.dark .tag{background:var(--dark-2);color:var(--dark-ink)}
+.tag.A{background:color-mix(in srgb,var(--sim) 18%,transparent);color:var(--sim-ink)}
+.tag.R{background:color-mix(in srgb,var(--nao) 16%,transparent);color:var(--nao-ink)}
+.tile{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--page);flex:none}
+.tile .ico{width:22px;height:22px}
+.card.dark .tile{background:var(--dark-2)}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.h{margin:0;font:400 1.2rem/1.25 var(--font);letter-spacing:-.005em;text-wrap:balance;overflow-wrap:anywhere}
+.card.feat .h{font-size:clamp(1.4rem,2.4vw,1.9rem);font-weight:300}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:.76rem;color:var(--muted)}
+.card.dark .meta{color:var(--dark-muted)}
+.meta .c{display:inline-flex;align-items:center;gap:5px}
+.meta .c::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--camara)}
+.meta .c.S::before{background:var(--senado)}
+.score{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.hemi{width:100%;max-width:220px;height:auto;display:block}
+.card.feat .hemi{max-width:320px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.card.dark .legend{color:var(--dark-muted)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:0}
+.more{font-size:.82rem}
+.more summary{cursor:pointer;width:fit-content;color:var(--soft);list-style:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.more summary::-webkit-details-marker{display:none}
+.card.dark .more summary{color:var(--dark-ink);border-color:var(--dark-line)}
+.more[open] summary{background:var(--ink);color:var(--card-2);border-color:var(--ink)}
+.card.dark .more[open] summary{background:var(--dark-ink);color:var(--dark)}
+.more .in{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.more .in p{margin:0}
+.bento.props{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1200px){.bento.props{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.bento.props{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.bento.props{grid-template-columns:minmax(0,1fr)}}
+.card.prop .h{font-size:1.02rem}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.plist li{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;color:var(--soft)}
+.plist li .ico{margin-top:1px;color:var(--ink)}
+.plist b{font-weight:500;color:var(--ink)}
+.need{height:8px;border-radius:999px;background:var(--dark-2);overflow:hidden;position:relative}
+.need i{position:absolute;inset:0 auto 0 0;background:var(--dark-ink);border-radius:999px}
+/* Termômetro */
+.thermo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+@media (max-width:1100px){.thermo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.thermo{grid-template-columns:minmax(0,1fr)}}
+.qbtns{display:flex;gap:6px;flex-wrap:wrap}
+.qb{font:400 .9rem var(--font);padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+.card.dark .qb{border-color:var(--dark-line)}
+.qb[aria-pressed="true"]{background:var(--ink);color:var(--card-2);border-color:var(--ink)}
+.card.dark .qb[aria-pressed="true"]{background:var(--dark-ink);color:var(--dark)}
+.res{display:flex;flex-direction:column;gap:6px}
+.rrow{display:grid;grid-template-columns:62px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:.8rem;font-variant-numeric:tabular-nums}
+.rbar{height:8px;border-radius:999px;background:var(--page);overflow:hidden}
+.card.dark .rbar{background:var(--dark-2)}
+.rbar i{display:block;height:100%;border-radius:999px;background:var(--soft)}
+.rbar i.sim{background:var(--sim)}.rbar i.nao{background:var(--nao)}
+.rrow em{font-style:normal;text-align:right;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+textarea.sug{width:100%;min-height:84px;resize:vertical;font:400 .92rem var(--font);color:var(--ink);background:var(--card-2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.card.dark textarea.sug{background:var(--dark-2);color:var(--dark-ink);border-color:var(--dark-line)}
+.ok{font-size:.82rem;color:var(--sim-ink);margin:0}
+.h-s,.l-s{fill:var(--sim);background:var(--sim)}.h-n{fill:none;stroke:var(--nao)}.l-n{background:transparent;box-shadow:inset 0 0 0 2px var(--nao)}.h-a,.l-a{fill:var(--abs);background:var(--abs)}.h-o,.l-o{fill:var(--neutro);background:var(--neutro)}
+.card.dark .h-o,.card.dark .l-o{fill:var(--dark-line);background:var(--dark-line)}
+.chips .pill{padding:6px 14px 6px 10px}.chips .pill .ico{width:16px;height:16px}
+.side .seg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+/* v5: menu flutuante de seções + barra lateral de filtros */
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.fnav{position:fixed;top:14px;left:calc(50% + 136px);transform:translateX(-50%);z-index:60;max-width:calc(100vw - 32px)}
+.fnav-list{display:flex;gap:2px;padding:5px;border-radius:999px;background:color-mix(in srgb,var(--card) 55%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 0 0 1px var(--line) inset,0 8px 28px rgba(0,0,0,.10)}
+.fnav-list a{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;font:400 .88rem var(--font);color:var(--ink);text-decoration:none;white-space:nowrap}
+.fnav-list a .ico{width:16px;height:16px}
+.fnav-list a:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.fnav-list a[aria-current]{background:var(--ink);color:var(--card)}
+.fnav-tog{display:none}
+@media (max-width:1180px){.fnav-list a .ico{display:none}.fnav-list a{padding:8px 11px}}
+.main{padding-top:68px}
+@media (max-width:900px){
+  .main{padding-top:14px}
+  .fnav{width:max-content;top:auto;bottom:16px;left:50%}
+  .fnav-tog{display:flex;align-items:center;gap:10px;margin:0 auto;font:500 .9rem var(--font);color:var(--ink);padding:10px 20px;border-radius:999px;border:0;cursor:pointer;background:color-mix(in srgb,var(--card) 55%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 0 0 1px var(--line) inset,0 8px 28px rgba(0,0,0,.10)}
+  .fnav-tog .car{transition:transform .2s}
+  .fnav.open .fnav-tog .car{transform:rotate(180deg)}
+  .fnav-list{display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);flex-direction:column;min-width:220px;border-radius:20px;padding:6px}
+  .fnav.open .fnav-list{display:flex}
+  .fnav-list a{padding:11px 14px;border-radius:14px}
+  .fnav-list a .ico{display:block}
+}
+@supports not (backdrop-filter:blur(1px)){.fnav-list,.fnav-tog{background:color-mix(in srgb,var(--card) 92%,transparent)}}
+
+/* Ícones das casas (Câmara: cúpula para cima; Senado: cúpula para baixo) */
+.lab .c::before,.meta .c::before{width:15px;height:15px;border-radius:0;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2.5%208h19c0%205.2-4.3%209-9.5%209s-9.5-3.8-9.5-9z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2.5%208h19c0%205.2-4.3%209-9.5%209s-9.5-3.8-9.5-9z%22/%3E%3C/svg%3E") center/contain no-repeat}
+.lab .c.S::before,.meta .c.S::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2.5%2016.5h19c0-5.2-4.3-9-9.5-9s-9.5%203.8-9.5%209z%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2.5%2016.5h19c0-5.2-4.3-9-9.5-9s-9.5%203.8-9.5%209z%22/%3E%3C/svg%3E")}
+.side .seg button{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.side .seg button .ico{width:16px;height:16px}
+
+/* Daltonismo: cada resposta tem UMA cor fixa em todos os cartões e temas; Não também muda de forma (anel) */
+.card.dark{--sim-ink:#8ff0c8;--nao-ink:#ff9a66}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card.dark{--sim-ink:#0a6b4f;--nao-ink:#b93d0c}}
+:root[data-theme="dark"] .card.dark{--sim-ink:#0a6b4f;--nao-ink:#b93d0c}
+.h-o,.l-o,.card.dark .h-o,.card.dark .l-o{fill:var(--voto-o);background:var(--voto-o)}
+.rbar i.nao{background:repeating-linear-gradient(135deg,var(--nao) 0 5px,color-mix(in srgb,var(--nao) 55%,transparent) 5px 8px)}
+.legend i.l-o{width:5px;height:5px;margin:0 6px 1px 2px}
+</style></head><body>
+<div class="app">
+<aside class="side" id="side" aria-label="Menu e filtros">
+  <div class="brand"><span>Vigia do Congresso</span><button class="iconbtn" id="closeSide" type="button" aria-label="Fechar menu" hidden><span data-i="_x"></span></button></div>
+  <div><h4>Buscar</h4><input id="q" class="search" type="search" placeholder="6x1, MEI, PLP 299…" aria-label="Buscar por assunto, número ou autor"></div>
+  <div><h4>Casa</h4><div class="seg" id="casas" role="group" aria-label="Filtrar por casa"></div></div>
+  <div><h4>Situação</h4><div class="flist" id="sits" role="group" aria-label="Filtrar por situação"></div></div>
+  <div><h4>Assuntos</h4><div class="flist" id="temas" role="group" aria-label="Filtrar por assunto"></div></div>
+  <button class="clear" id="limpar" type="button">Limpar filtros</button>
+  <div class="upd" id="status"><i></i><span id="statusTxt"></span></div>
+</aside>
+
+<nav class="fnav" id="fnav" aria-label="Seções da página">
+  <button class="fnav-tog" id="fnavTog" type="button" aria-expanded="false" aria-controls="fnavList"><span id="fnavCur">Visão geral</span><span class="car" aria-hidden="true">▾</span></button>
+  <div class="fnav-list" id="fnavList">
+    <a href="#topo" data-s="topo"><span data-i="_home"></span>Visão geral</a>
+    <a href="#pauta" data-s="pauta"><span data-i="_cal"></span>Na pauta</a>
+    <a href="#votacoes" data-s="votacoes"><span data-i="_vote"></span>Votações</a>
+    <a href="#propostas" data-s="propostas"><span data-i="_prop"></span>Propostas novas</a>
+    <a href="#termometro" data-s="termometro"><span data-i="_termo"></span>Termômetro</a>
+    <a href="#siglas" data-s="siglas"><span data-i="_book"></span>Siglas</a>
+  </div>
+</nav>
+<main class="main" id="topo">
+  <div class="mbar"><b class="brand">Vigia do Congresso</b><button class="iconbtn" id="openSide" type="button"><span data-i="_filter"></span>Filtros</button></div>
+
+  <div class="hero">
+    <article class="card dark">
+      <div class="lab"><span>Desde meados de outubro</span><span id="heroUpd"></span></div>
+      <h2>O Congresso em números</h2>
+      <div class="kpis" id="kpis"></div>
+    </article>
+    <article class="card">
+      <div class="chead"><div class="tile"><span data-i="_camara"></span></div><span class="tag">Câmara</span></div>
+      <div class="lab"><span>Próxima votação</span></div>
+      <div class="datebox"><div class="big">23</div><div><div class="h">nov</div><div class="muted" id="emDias"></div></div></div>
+      <p class="muted">Ajuste fiscal (PLP 299) em pauta</p>
+    </article>
+    <article class="card">
+      <div class="chead"><div class="tile"><span data-i="_termo"></span></div><span class="tag">5 perguntas</span></div>
+      <div class="lab"><span>Termômetro</span></div>
+      <p class="h">O que você acha do que está sendo votado?</p>
+      <div class="foot"><a class="btn pri" href="#termometro">Dar minha opinião</a></div>
+    </article>
+  </div>
+
+  <div class="sec" id="pauta"><h2>Na pauta</h2><p>Agenda oficial consultada em 20 nov 2026.</p></div>
+  <div class="bento">
+    <article class="card dark wide feat">
+      <div class="chead"><div class="tile"><span data-i="Economia e impostos"></span></div><span class="tag">Seg 23 nov · 18h</span></div>
+      <div class="meta"><span class="c C">Câmara</span><span>PLP 299/2026</span><span>Já aprovado no Senado</span></div>
+      <p class="h">Ajuste fiscal chega à Câmara</p>
+      <div class="score"><div><div class="big">257</div><div class="muted">votos Sim necessários, de 513</div></div></div>
+      <div class="need" role="img" aria-label="257 de 513 deputados"><i style="width:50.1%"></i></div>
+      <details class="more"><summary>Entenda</summary><div class="in">
+        <p>Dá ao governo federal novas ferramentas para controlar as contas públicas, mudando as regras do arcabouço fiscal.</p>
+        <p class="dec">O Senado aprovou em 18 de novembro, com votação apertada nos destaques. Por ser lei complementar, precisa de pelo menos 257 votos a favor na Câmara. Relator: Mauro Benevides Filho (UNIÃO-CE).</p></div></details>
+      <div class="foot"><span></span><div class="acts"><a class="btn" href="https://www.camara.leg.br/enquetes/2655570" target="_blank" rel="noopener">Opinar ↗</a><a class="btn pri" href="https://www.camara.leg.br/propostas-legislativas/2655570" target="_blank" rel="noopener">Fonte ↗</a></div></div>
+    </article>
+    <article class="card tall">
+      <div class="lab"><span class="c C">Câmara · mesma sessão</span><span>14 itens</span></div>
+      <ul class="plist">
+        <li><span data-i="Mulheres"></span><span><b>Maria da Penha</b> · tornozeleira em agressores</span></li>
+        <li><span data-i="Educação"></span><span><b>Escola</b> · educação em tempo integral</span></li>
+        <li><span data-i="Educação"></span><span><b>Feriado escolar</b> no Dia do Professor</span></li>
+        <li><span data-i="Trânsito"></span><span><b>Trânsito</b> · veículos rebocados</span></li>
+        <li><span data-i="Relações exteriores"></span><span><b>Guiana</b> · 2 acordos de cooperação</span></li>
+        <li><span data-i="_doc"></span><span><b>+8 projetos</b> em urgência</span></li>
+      </ul>
+      <div id="pautaLive"></div>
+    </article>
+    <article class="card">
+      <div class="chead"><div class="tile"><span data-i="_senado"></span></div><span class="tag">Senado</span></div>
+      <div class="score"><div class="big">7</div></div>
+      <p class="muted">sessões de votação em dezembro: dias 1, 2, 8, 9, 15, 16 e 22. A pauta da semana ainda não saiu.</p>
+    </article>
+    <article class="card">
+      <div class="chead"><div class="tile"><span data-i="Homenagens e símbolos"></span></div><span class="tag">Sem votação</span></div>
+      <p class="h">Sessões solenes</p>
+      <p class="muted">Câmara, de 24 nov a 9 dez: meio ambiente, cuidados, violência contra a mulher, servidor público e combate à corrupção.</p>
+    </article>
+  </div>
+
+  <div class="sec" id="votacoes"><h2>Votações</h2><p>Bolinhas = parlamentares. Toque em Sim ou Não para ver os nomes (Senado).</p></div>
+  <div class="bento" id="votes"></div>
+
+  <div class="sec" id="propostas"><h2>Propostas novas</h2><p>Apresentadas de 6 a 19 de novembro. Ainda passam por comissões.</p></div>
+  <div class="bento props" id="props"></div>
+
+  <div class="sec" id="termometro"><h2>Termômetro</h2><p id="thermoNote">Responda e veja o que as outras pessoas acham. Sua opinião ajuda a montar a pauta do povo.</p></div>
+  <div class="thermo" id="quiz"></div>
+
+  <div class="sec" id="siglas"><h2>Siglas</h2><p>Os tipos de proposta do painel.</p></div>
+  <dl class="bento gloss" style="margin:0">
+    <div class="card"><div class="big">PL</div><dt>Projeto de Lei</dt><dd>Cria ou altera uma lei comum. Maioria simples nas duas casas.</dd></div>
+    <div class="card"><div class="big">PLP</div><dt>Lei Complementar</dt><dd>Detalha a Constituição. Exige 257 deputados e 41 senadores.</dd></div>
+    <div class="card"><div class="big">PEC</div><dt>Emenda à Constituição</dt><dd>Exige 3/5 dos votos, em dois turnos, em cada casa.</dd></div>
+    <div class="card"><div class="big">MPV</div><dt>Medida Provisória</dt><dd>Do Presidente, vale na hora. O Congresso tem 120 dias para aprovar.</dd></div>
+    <div class="card"><div class="big">PDL</div><dt>Decreto Legislativo</dt><dd>Decisão só do Congresso, sem sanção. Usado para tratados.</dd></div>
+    <div class="card"><div class="big">DTQ</div><dt>Destaque</dt><dd>Votação de um trecho em separado. Se vence, o trecho sai ou entra.</dd></div>
+  </dl>
+
+  <footer>Fontes: Dados Abertos da Câmara dos Deputados e do Senado Federal. Resumos escritos para este painel a partir da ementa oficial; o texto completo está no link "Fonte" de cada cartão. Nos hemiciclos da Câmara, as bolinhas mostram o placar, não a posição de cada deputado. O Termômetro é uma consulta informal, não uma pesquisa com amostra. Painel independente, sem vínculo com o Congresso nem com partidos.</footer>
+</main>
+</div>
+<script>
+const SNAP_DATE='2026-11-20';
+// Retrato coletado das APIs oficiais em 20 nov 2026.
+// Proposta: [casa, id, identificação, resumo, data, autor, situação, tema]
+const P=[
+["C",2655664,"PL 5916/2026","Torna crime hediondo o homicídio cometido ao volante em situações agravadas previstas no Código de Trânsito, como embriaguez e racha.","2026-11-19","Silvye Alves","","Justiça e segurança"],
+["C",2655613,"PL 5914/2026","Cria o Fundo Soberano de Desenvolvimento Nacional e define como ele seria administrado.","2026-11-19","Jandira Feghali e outros 11 deputados","","Economia e impostos"],
+["C",2655598,"PL 5913/2026","Muda a regra do BPC para que a renda de quem cuida da pessoa com deficiência ou idosa não conte no cálculo da renda da família.","2026-11-19","Baleia Rossi","","Previdência e assistência"],
+["C",2655581,"PL 5912/2026","Cria equipes especializadas para atender urgências de saúde mental.","2026-11-19","Josivaldo JP","","Saúde"],
+["C",2655580,"PL 5911/2026","Cria um cadastro nacional com dados de emergência de motociclistas, para agilizar o socorro em acidentes.","2026-11-19","Murilo Galdino","","Trânsito"],
+["C",2655542,"PL 5910/2026","Aumenta a pena de crimes cometidos contra agentes comunitários de saúde e de combate às endemias.","2026-11-19","Rubens Pereira Júnior","","Justiça e segurança"],
+["C",2655541,"PL 5909/2026","Garante o adicional de insalubridade em grau máximo aos agentes comunitários de saúde e de combate às endemias.","2026-11-19","Rubens Pereira Júnior","","Trabalho"],
+["C",2655540,"PL 5908/2026","Acrescenta \"Justiça Social\" ao lema da bandeira nacional.","2026-11-19","Pastor Sargento Isidório","","Homenagens e símbolos"],
+["C",2655533,"PL 5907/2026","Agiliza mandados de busca e apreensão e muda quem pode pedi-los, alterando o Código de Processo Penal.","2026-11-19","Kim Kataguiri","","Justiça e segurança"],
+["C",2655528,"PL 5906/2026","Cria regras de prevenção ao assédio moral no trabalho e facilita a prova para a vítima.","2026-11-19","Carol Dartora","","Trabalho"],
+["C",2655688,"PL 892/2026","Inclui no SUS o teste molecular de HPV com autocoleta, para prevenir o câncer do colo do útero. Já aprovado no Senado.","2026-11-19","Senado (Dra. Eudócia)","","Saúde"],
+["C",2655687,"PL 805/2024","Combate a obsolescência programada e cria o direito ao conserto de produtos no Código de Defesa do Consumidor. Já aprovado no Senado.","2026-11-19","Senado (Ciro Nogueira)","","Consumidor"],
+["C",2655695,"PL 5756/2026","Dá mais prazo para escolas públicas usarem o dinheiro recebido para acesso à internet. Já aprovado no Senado.","2026-11-19","Senado (Professora Dorinha Seabra)","","Educação"],
+["C",2655462,"PL 5903/2026","Cria uma política nacional de educação especial inclusiva.","2026-11-18","Silvye Alves","","Educação"],
+["C",2655459,"PL 5902/2026","Cria diretrizes no SUS para o cuidado de pessoas com sobrepeso e obesidade.","2026-11-18","Silvye Alves","","Saúde"],
+["C",2655454,"PL 5901/2026","Estende as medidas protetivas de urgência da Lei Maria da Penha a todos os casos de violência de gênero contra a mulher.","2026-11-18","Silvye Alves","","Mulheres"],
+["C",2655445,"PL 5900/2026","Cria a Agência Brasileira de Economia Criativa.","2026-11-18","Aureo Ribeiro","","Economia e impostos"],
+["C",2655425,"PL 5899/2026","Regulamenta o vínculo de trabalho dos agentes comunitários de saúde e de combate às endemias.","2026-11-18","Laura Carneiro","","Trabalho"],
+["C",2655412,"PL 5898/2026","Cria medidas de proteção para mulheres que viajam sozinhas, como poder escolher sentar ao lado de outra mulher no transporte.","2026-11-18","Hercílio Coelho Diniz","","Mulheres"],
+["C",2655411,"PL 5897/2026","Cria o programa Remédio na Mão, para ajudar a localizar remédios gratuitos no SUS e na Farmácia Popular.","2026-11-18","Marcos Tavares","","Saúde"],
+["S",176489,"PEC 24/2026","Muda os casos que vão direto para o STF e o STJ, alterando a Constituição.","2026-11-18","27 senadores, a começar por Astronauta Marcos Pontes (PL/SP)","AGUARDANDO DESPACHO","Justiça e segurança"],
+["S",176509,"PLP 313/2026","Adia a volta do pagamento das dívidas de estados atingidos por calamidades.","2026-11-19","Leany Lemos, Luis Carlos Heinze, Paulo Paim e Hamilton Mourão","AGUARDANDO DESPACHO","Economia e impostos"],
+["S",176440,"PLP 308/2026","Cria uma contribuição cobrada de serviços digitais para financiar programas de renda básica.","2026-11-17","Randolfe Rodrigues (PT/AP)","AGUARDANDO DESPACHO","Economia e impostos"],
+["S",176447,"PLP 309/2026","Torna inelegível quem for condenado por crimes de gênero contra a mulher.","2026-11-17","Rogério Carvalho (PT/SE)","AGUARDANDO DESPACHO","Mulheres"],
+["S",176351,"PLP 302/2026","Permite descontar da meta fiscal de 2026 o gasto com subsídio ao diesel.","2026-11-12","Alessandro Vieira (MDB/SE)","AGUARDANDO DESPACHO","Economia e impostos"],
+["S",176304,"PEC 23/2026","Amplia o poder do Senado de autorizar operações financeiras internas e externas.","2026-11-11","26 senadores, a começar por Marcio Bittar (PL/AC)","AGUARDANDO DESPACHO","Economia e impostos"],
+["S",176259,"PLP 289/2026","Torna inelegível quem for condenado por violência contra a mulher.","2026-11-10","Renan Calheiros (MDB/AL)","AGUARDANDO DESPACHO","Mulheres"],
+["S",176233,"PL 5789/2026","Muda a lei que protege crianças e adolescentes vítimas ou testemunhas de violência.","2026-11-06","Teresa Leitão, Jussara Lima, Leany Lemos, Damares Alves e Eliziane Gama","AGUARDANDO DESPACHO","Crianças e adolescentes"],
+["S",176236,"PL 5790/2026","Proíbe a demissão discriminatória de quem está em tratamento contra o câncer.","2026-11-06","Senadora Dra. Eudócia (PSDB/AL)","AGUARDANDO DESPACHO","Trabalho"],
+["S",176237,"PL 5791/2026","Cria novos critérios para nomear diretores de agências reguladoras.","2026-11-06","Senador Izalci Lucas (PL/DF)","AGUARDANDO DESPACHO","Governo e política"],
+["S",176241,"PL 5792/2026","Incentiva candidaturas de pessoas com deficiência nas eleições.","2026-11-06","Senador Izalci Lucas (PL/DF)","AGUARDANDO DESPACHO","Inclusão"]
+].map(a=>({casa:a[0],id:a[1],idn:a[2],r:a[3],e:'',d:a[4],au:a[5],sit:a[6],t:a[7]}));
+
+// Senadores na legislatura (lista oficial das votações nominais).
+const SEN="Alan Rick|REPUBLICANOS|AC;Alessandro Vieira|MDB|SE;Ana Paula Lobato|PSB|MA;Angelo Coronel|REPUBLICANOS|BA;Astronauta Marcos Pontes|PL|SP;Beto Faro|PT|PA;Camilo Santana|PT|CE;Carlos Fávaro|PSD|MT;Carlos Portinho|PL|RJ;Carlos Viana|PSD|MG;Chico Rodrigues|PSB|RR;Cid Gomes|PSB|CE;Ciro Nogueira|PP|PI;Cleitinho|REPUBLICANOS|MG;Confúcio Moura|MDB|RO;Damares Alves|REPUBLICANOS|DF;Daniella Ribeiro|PP|PB;Davi Alcolumbre|UNIÃO|AP;Dr. Hiran|PP|RR;Dra. Eudócia|PSDB|AL;Eduardo Braga|MDB|AM;Eduardo Gomes|PL|TO;Efraim Filho|PL|PB;Eliziane Gama|PSD|MA;Esperidião Amin|PP|SC;Fabiano Contarato|PT|ES;Fernando Dueire|PSD|PE;Flávio Arns|PSB|PR;Flávio Bolsonaro|PL|RJ;Giordano|PODE|SP;Hamilton Mourão|REPUBLICANOS|RS;Humberto Costa|PT|PE;Irajá|PSD|TO;Ivete da Silveira|MDB|SC;Izalci Lucas|PL|DF;Jader Barbalho|MDB|PA;Jaime Bagattoli|PL|RO;Jaques Wagner|PT|BA;Jayme Campos|UNIÃO|MT;Jorge Kajuru|PSB|GO;Jorge Seif|PL|SC;Jussara Lima|PSD|PI;Laércio Oliveira|PP|SE;Leany Lemos|PSB|DF;Lucas Barreto|PSD|AP;Luis Carlos Heinze|PP|RS;Magno Malta|PL|ES;Mara Gabrilli|PSD|SP;Marcelo Castro|MDB|PI;Marcio Bittar|PL|AC;Marcos Rogério|PL|RO;Marcos do Val|AVANTE|ES;Nelsinho Trad|PSD|MS;Omar Aziz|PSD|AM;Oriovisto Guimarães|PSDB|PR;Otto Alencar|PSD|BA;Paulo Paim|PT|RS;Plínio Valério|PSDB|AM;Professora Dorinha Seabra|UNIÃO|TO;Randolfe Rodrigues|PT|AP;Renan Calheiros|MDB|AL;Renan Filho|MDB|AL;Renzo Braz|PP|MG;Roberta Acioly|REPUBLICANOS|RR;Rogerio Marinho|PL|RN;Rogério Carvalho|PT|SE;Romário|S/Partido|RJ;Sargento Reginauro|PSDB|CE;Sergio Moro|PL|PR;Soraya Thronicke|PSB|MS;Styvenson Valentim|PODE|RN;Sérgio Petecão|PSD|AC;Teresa Leitão|PT|PE;Tereza Cristina|PP|MS;Vanderlan Cardoso|PSD|GO;Veneziano Vital do Rêgo|MDB|PB;Wellington Fagundes|PL|MT;Weverton|PDT|MA;Wilder Morais|PL|GO;Zenaide Maia|PSD|RN;Zequinha Marinho|PODE|PA".split(';');
+const ROT={N:"Não",A:"Abstenção",P:"Presente, não registrou voto",X:"Ausente em atividade parlamentar",M:"Em missão oficial",L:"De licença",R:"Presidente da sessão (não vota)"};
+const ORDEM=["Sim","Não","Abstenção"];
+// Quem não votou Sim: "N:nome,nome;P:nome". Todos os demais senadores votaram Sim, salvo indicação "dflt".
+function senVoters(spec,dflt){const ex={};spec.split(';').forEach(p=>{const[k,ns]=p.split(':');ns.split(',').forEach(n=>ex[n]=ROT[k])});
+  const g={};SEN.forEach(s=>{const n=s.split('|')[0];const l=ex[n]||dflt||'Sim';(g[l]=g[l]||[]).push(s)});
+  return Object.fromEntries(Object.entries(g).sort((a,b)=>{const x=ORDEM.indexOf(a[0]),y=ORDEM.indexOf(b[0]);return (x<0?9:x)-(y<0?9:y)}))}
+const PRES="R:Davi Alcolumbre";
+const N299E40="Alessandro Vieira,Ana Paula Lobato,Beto Faro,Camilo Santana,Carlos Fávaro,Chico Rodrigues,Cid Gomes,Confúcio Moura,Daniella Ribeiro,Dra. Eudócia,Eduardo Braga,Eduardo Gomes,Eliziane Gama,Fabiano Contarato,Fernando Dueire,Flávio Arns,Giordano,Humberto Costa,Irajá,Jader Barbalho,Jaques Wagner,Jayme Campos,Jorge Kajuru,Jussara Lima,Leany Lemos,Lucas Barreto,Luis Carlos Heinze,Mara Gabrilli,Marcelo Castro,Nelsinho Trad,Omar Aziz,Otto Alencar,Paulo Paim,Plínio Valério,Professora Dorinha Seabra,Randolfe Rodrigues,Renan Calheiros,Renan Filho,Renzo Braz,Rogério Carvalho,Romário,Soraya Thronicke,Styvenson Valentim,Teresa Leitão,Veneziano Vital do Rêgo,Weverton,Zenaide Maia";
+const N299A6="Alan Rick,Angelo Coronel,Astronauta Marcos Pontes,Carlos Portinho,Carlos Viana,Ciro Nogueira,Cleitinho,Dr. Hiran,Eduardo Gomes,Efraim Filho,Esperidião Amin,Flávio Bolsonaro,Hamilton Mourão,Ivete da Silveira,Jaime Bagattoli,Jorge Seif,Laércio Oliveira,Magno Malta,Marcio Bittar,Marcos Rogério,Marcos do Val,Oriovisto Guimarães,Roberta Acioly,Rogerio Marinho,Romário,Sargento Reginauro,Sergio Moro,Tereza Cristina,Vanderlan Cardoso,Wellington Fagundes,Wilder Morais,Zequinha Marinho";
+
+// Votações: casa, id da matéria, identificação, resumo (r), o que foi decidido (dec), tema (t), data, resultado, texto oficial da votação (what), placar.
+const V=[
+{casa:"S",pid:176328,idn:"PLP 299/2026",t:"Economia e impostos",d:"2026-11-18",res:"A",
+ r:"Ajuste fiscal: dá ao governo federal novas ferramentas para controlar as contas públicas, mudando as regras do arcabouço fiscal (Lei Complementar 200/2023).",
+ dec:"Os senadores votaram em separado o artigo 6º e decidiram mantê-lo no texto, por 45 a 32. O projeto foi aprovado e seguiu para a Câmara, onde está na pauta de 23 de novembro. A ementa oficial não detalha o que diz o artigo 6º.",
+ what:"Votação nominal do Art. 6º do Substitutivo ao Projeto de Lei Complementar nº 299, de 2026, destacado.",sim:45,nao:32,abs:1,out:3,voters:senVoters("N:"+N299A6+";A:Luis Carlos Heinze;P:Jorge Kajuru,Sérgio Petecão;"+PRES)},
+{casa:"S",pid:176328,idn:"PLP 299/2026",t:"Economia e impostos",d:"2026-11-18",res:"R",
+ r:"Ajuste fiscal: votação de uma mudança proposta ao projeto (Emenda 40).",
+ dec:"A emenda foi rejeitada por 47 a 30, e o texto do relator ficou como estava. A ementa oficial não diz o que a emenda mudaria.",
+ what:"Votação nominal da Emenda nº 40, destacada, ao Projeto de Lei Complementar nº 299, de 2026.",sim:30,nao:47,abs:0,out:4,voters:senVoters("N:"+N299E40+";P:Damares Alves,Izalci Lucas,Sérgio Petecão;"+PRES)},
+{casa:"C",pid:2565161,idn:"PDL 756/2025",t:"Relações exteriores",d:"2026-11-18",res:"A",
+ r:"Aprova o tratado entre Brasil e Japão para cooperação entre as polícias e a Justiça em investigações criminais.",
+ dec:"Os deputados aprovaram o tratado, com ajustes no texto. Segue para o Senado.",
+ what:"Aprovado o Substitutivo ao Projeto de Decreto Legislativo nº 756, de 2025, adotado pelo relator da Comissão de Constituição e Justiça e de Cidadania."},
+{casa:"C",pid:344542,idn:"PL 396/2007",t:"Governo e política",d:"2026-11-18",res:"A",
+ r:"Define regras e responsabilidades na transição de governo depois das eleições.",
+ dec:"Os deputados aprovaram a versão final do texto, que segue para o Senado.",
+ what:"Aprovada a Redação Final nos termos do art. 198, parágrafo 5º do Regimento Interno da Câmara dos Deputados."},
+{casa:"C",pid:866002,idn:"PL 8332/2015 e PL 956/2015",t:"Justiça e segurança",d:"2026-11-18",res:"A",
+ r:"Criam cargos de juiz e novas Varas do Trabalho nos tribunais regionais do Ceará (7ª Região) e do Rio Grande do Sul (4ª Região).",
+ dec:"Os deputados aprovaram a versão final dos dois textos, que seguem para o Senado.",
+ what:"Aprovada a Redação Final nos termos do art. 198, parágrafo 5º do Regimento Interno da Câmara dos Deputados."},
+{casa:"C",pid:2646241,idn:"5 medidas provisórias de crédito",t:"Economia e impostos",d:"2026-11-17",res:"A",
+ r:"Liberam dinheiro extra do orçamento fora do previsto: cerca de R$ 6,6 bilhões para Minas e Energia, R$ 6,5 bilhões para encargos financeiros da União e valores menores para Integração Regional e Desenvolvimento Agrário.",
+ dec:"Os deputados aprovaram as MPVs 1.383, 1.384, 1.389, 1.397 e 1.398. O dinheiro já estava liberado desde a edição pelo governo; agora elas seguem para o Senado.",
+ what:"Aprovadas as Medidas Provisórias nº 1.383, 1.384, 1.389, 1.397 e 1.398, de 2026."},
+{casa:"S",pid:175647,idn:"PLP 230/2025",t:"Internet e tecnologia",d:"2026-11-11",res:"A",
+ r:"Proíbe o governo de segurar (contingenciar) o dinheiro do Fust, o fundo que financia internet e telecomunicações em lugares mais pobres.",
+ dec:"Os senadores aprovaram o projeto por 68 a 0.",
+ what:"Votação nominal do Projeto de Lei Complementar nº 230, de 2025, nos termos do parecer.",sim:68,nao:0,abs:0,out:13,voters:senVoters("P:Angelo Coronel,Dra. Eudócia,Irajá,Rogerio Marinho;X:Carlos Viana,Jayme Campos,Rogério Carvalho;M:Fabiano Contarato,Giordano,Leany Lemos,Soraya Thronicke,Veneziano Vital do Rêgo;"+PRES)},
+{casa:"C",pid:2515534,idn:"PL 2475/2025",t:"Meio ambiente e animais",d:"2026-11-11",res:"A",
+ r:"Torna crime hediondo os maus-tratos a animais, com pena mais dura e sem direito a fiança ou indulto.",
+ dec:"Os deputados aprovaram o projeto na versão reescrita pelo relator.",
+ what:"Aprovada a Subemenda Substitutiva ao Projeto de Lei nº 2.475, de 2025, adotada pelo relator da Comissão de Constituição e Justiça e de Cidadania."},
+{casa:"C",pid:2270540,idn:"PL 504/2021",t:"Saúde",d:"2026-11-11",res:"A",
+ r:"Cria a Política Nacional de Residência em Área Profissional da Saúde, a formação prática de enfermeiros, fisioterapeutas e outros profissionais além dos médicos.",
+ dec:"Os deputados aprovaram o projeto na versão reescrita pela relatora.",
+ what:"Aprovado o Substitutivo ao Projeto de Lei nº 504, de 2021, adotado pela relatora da Comissão de Saúde."},
+{casa:"S",pid:173581,idn:"PLP 109/2025",t:"Economia e impostos",d:"2026-11-10",res:"A",
+ r:"Permite que a ANP, a agência do petróleo e dos combustíveis, acesse informações fiscais das empresas que ela fiscaliza.",
+ dec:"Os senadores aprovaram o projeto por 72 a 0.",
+ what:"Votação nominal do Projeto de Lei Complementar nº 109, de 2025, nos termos dos pareceres.",sim:72,nao:0,abs:0,out:9,voters:senVoters("P:Alan Rick,Sergio Moro;X:Humberto Costa;M:Fabiano Contarato,Giordano,Leany Lemos,Soraya Thronicke,Veneziano Vital do Rêgo;"+PRES)},
+{casa:"C",pid:2639957,idn:"MPV 1376/2026",t:"Agro",d:"2026-11-10",res:"A",
+ r:"Cria linhas de crédito para produtores rurais renegociarem e quitarem dívidas do crédito rural.",
+ dec:"Os deputados aprovaram a medida provisória com mudanças feitas pelo Congresso.",
+ what:"Aprovada a Medida Provisória nº 1.376 de 2026, na forma do Projeto de Lei de Conversão."},
+{casa:"C",pid:2476576,idn:"PL 4724/2024",t:"Governo e política",d:"2026-11-10",res:"A",
+ r:"Aumenta a pena da compra de votos (corrupção eleitoral, artigo 299 do Código Eleitoral) em casos agravados.",
+ dec:"Os deputados aprovaram o projeto na versão da Comissão de Constituição e Justiça.",
+ what:"Aprovado o Substitutivo ao Projeto de Lei nº 4.724, de 2024, da Comissão de Constituição e Justiça e de Cidadania."},
+{casa:"C",pid:2412504,idn:"PL 5974/2023",t:"Inclusão",d:"2026-11-05",res:"A",
+ r:"Autoriza a reprodução de livros e outras obras em versão adaptada para pessoas com deficiência intelectual.",
+ dec:"Os deputados aprovaram o projeto na versão da comissão, com dois ajustes.",
+ what:"Aprovado o Substitutivo ao Projeto de Lei nº 5.974, de 2023, da Comissão de Defesa dos Direitos das Pessoas com Deficiência."},
+{casa:"S",pid:172997,idn:"PEC 18/2025",t:"Justiça e segurança",d:"2026-11-03",res:"A",
+ r:"PEC da Segurança Pública: muda vários artigos da Constituição sobre polícias e segurança, ampliando o papel da União na área.",
+ dec:"Os senadores aprovaram a PEC nos dois turnos, sem nenhum voto contra: 73 a 0 no primeiro e 75 a 0 no segundo. A lista nominal não estava disponível na consulta.",
+ what:"Votação nominal da Proposta de Emenda à Constituição nº 18, de 2025, nos termos dos pareceres.",
+ sim:75,nao:0,abs:0,steps:[["1º turno. Sim: 73; Não: 0; Abstenção: 0.",1],["2º turno. Sim: 75; Não: 0; Abstenção: 0.",1]]},
+{casa:"S",pid:175969,idn:"PLP 186/2026",t:"Economia e impostos",d:"2026-10-15",res:"A",
+ r:"Atualiza os limites de faturamento anual da lei das micro e pequenas empresas (Simples Nacional), que também vale para o MEI.",
+ dec:"Os senadores aprovaram por 78 a 0, um dia depois da Câmara.",
+ what:"Votação nominal do Projeto de Lei Complementar nº 186, de 2026, nos termos do parecer.",sim:78,nao:0,abs:0,out:3,voters:senVoters("X:Cid Gomes,Rogerio Marinho;"+PRES)},
+{casa:"C",pid:2635476,idn:"PLP 186/2026",t:"Economia e impostos",d:"2026-10-14",res:"A",
+ r:"Atualiza os limites de faturamento anual da lei das micro e pequenas empresas (Simples Nacional), que também vale para o MEI.",
+ dec:"Os deputados aprovaram por 461 a 4, na versão reescrita pelo relator.",
+ what:"Aprovada a Subemenda Substitutiva Global ao Projeto de Lei Complementar nº 186, de 2026.",sim:461,nao:4},
+{casa:"C",pid:2236186,idn:"PLP 281/2019",t:"",d:"2026-10-14",res:"R",
+ r:"Projeto de lei complementar de 2019. A ementa não veio na consulta desta atualização; o assunto está na fonte oficial.",
+ dec:"A maioria votou Sim (252 a 176), mas lei complementar precisa de 257 votos. Faltaram 5, e o texto do relator foi rejeitado.",
+ what:"Rejeitada a Subemenda Substitutiva ao Projeto de Lei Complementar nº 281, de 2019, adotada pelo relator da Comissão Especial.",sim:252,nao:176},
+{casa:"S",pid:174386,idn:"PEC 221/2019",t:"Trabalho",d:"2026-10-14",res:"A",
+ r:"Fim da escala 6x1: reduz a jornada máxima de trabalho na semana e garante dois dias de descanso remunerado, sem redução de salário.",
+ dec:"Os senadores aprovaram a PEC em segundo turno por 75 a 1, no mesmo dia do primeiro turno (também 75 a 1). O único voto contra foi do senador Hamilton Mourão.",
+ what:"Votação nominal da Proposta de Emenda à Constituição nº 221, de 2019, em segundo turno.",sim:75,nao:1,abs:0,out:5,voters:senVoters("N:Hamilton Mourão;P:Dr. Hiran,Sergio Moro;X:Marcio Bittar;L:Rogerio Marinho;"+PRES),
+ steps:[["1º turno: aprovada por 75 a 1.",1],["2º turno: aprovada por 75 a 1.",1]]}
+];
+const DECISAO={};
+const resumo=o=>o.r||'';
+const temaDe=o=>o.t||'';
+function voters(o){return o.voters||null}
+// Manchetes curtas (bater o olho). Chave: casa+id; para votações com mais de um cartão, a ordem no array V.
+const MANCHETE={
+C2655664:"Homicídio ao volante como crime hediondo",C2655613:"Cria um fundo soberano nacional",C2655598:"Renda do cuidador fora do cálculo do BPC",
+C2655581:"Equipes de urgência em saúde mental",C2655580:"Cadastro de emergência para motociclistas",C2655542:"Pena maior para quem agride agente de saúde",
+C2655541:"Insalubridade máxima para agentes de saúde",C2655540:"\"Justiça Social\" na bandeira",C2655533:"Mandados de busca mais rápidos",
+C2655528:"Regras contra o assédio moral no trabalho",C2655688:"Teste de HPV com autocoleta no SUS",C2655687:"Direito ao conserto de produtos",
+C2655695:"Mais prazo para internet nas escolas",C2655462:"Política de educação inclusiva",C2655459:"Cuidado com a obesidade no SUS",
+C2655454:"Maria da Penha para toda violência de gênero",C2655445:"Agência de Economia Criativa",C2655425:"Vínculo de trabalho de agentes de saúde",
+C2655412:"Proteção a mulheres que viajam sozinhas",C2655411:"App para achar remédio grátis",
+S176489:"Muda o que vai direto ao STF e ao STJ",S176509:"Adia dívidas de estados em calamidade",S176440:"Taxa sobre serviços digitais para renda básica",
+S176447:"Inelegível por crime de gênero",S176351:"Subsídio ao diesel fora da meta fiscal",S176304:"Mais poder ao Senado sobre empréstimos",
+S176259:"Inelegível por violência contra a mulher",S176233:"Proteção a crianças vítimas de violência",S176236:"Sem demissão de quem trata câncer",
+S176237:"Critérios para diretores de agências",S176241:"Candidaturas de pessoas com deficiência"};
+const MANCHETE_V=["Ajuste fiscal: artigo 6º mantido","Ajuste fiscal: emenda derrubada","Acordo Brasil–Japão contra o crime","Regras para a transição de governo",
+"Novas varas e juízes do Trabalho","R$ 13 bi+ em créditos extras","Fust: fim do bloqueio do fundo de internet","Maus-tratos a animais viram crime hediondo",
+"Residência para profissionais da saúde","ANP poderá ver dados fiscais","Renegociação de dívidas rurais","Pena maior para compra de votos",
+"Livros adaptados para deficiência intelectual","PEC da Segurança Pública","Novo limite do Simples e do MEI","Novo limite do Simples e do MEI",
+"Projeto barrado por 5 votos","Fim da escala 6x1"];
+V.forEach((v,i)=>v.h=MANCHETE_V[i]);P.forEach(p=>p.h=MANCHETE[p.casa+p.id]||p.r);
+
+// Termômetro: perguntas sobre matérias reais, em tom neutro.
+const QUIZ=[
+{id:"q6x1",t:"Trabalho",q:"Você apoia o fim da escala 6x1, com dois dias de descanso por semana sem redução de salário?",ref:"PEC 221/2019",url:"https://www25.senado.leg.br/web/atividade/materias/-/materia/174386"},
+{id:"qfiscal",t:"Economia e impostos",q:"Você apoia dar ao governo novas ferramentas para controlar as contas públicas (ajuste fiscal)?",ref:"PLP 299/2026",url:"https://www.camara.leg.br/propostas-legislativas/2655570"},
+{id:"qanimais",t:"Meio ambiente e animais",q:"Maus-tratos a animais devem virar crime hediondo, com pena mais dura?",ref:"PL 2475/2025",url:"https://www.camara.leg.br/propostas-legislativas/2515534"},
+{id:"qinelegivel",t:"Mulheres",q:"Quem for condenado por violência contra a mulher deve ficar inelegível?",ref:"PLP 289/2026",url:"https://www25.senado.leg.br/web/atividade/materias/-/materia/176259"},
+{id:"qconserto",t:"Consumidor",q:"Fabricantes devem ser obrigados a garantir conserto e peças dos produtos?",ref:"PL 805/2024",url:"https://www.camara.leg.br/propostas-legislativas/2655687"}];
+const OPC=[["sim","Sim"],["nao","Não"],["ns","Não sei"]];
+const PRIORIDADES=["Saúde","Educação","Economia e impostos","Trabalho","Justiça e segurança","Meio ambiente e animais","Mulheres","Previdência e assistência","Internet e tecnologia","Consumidor","Inclusão","Crianças e adolescentes"];
+
+// Ícones de linha (24x24), desenhados para o painel.
+const ICO={
+"Economia e impostos":'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+"Trabalho":'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+"Saúde":'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/><path d="M8 11h2l1-2 2 4 1-2h2"/>',
+"Educação":'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/>',
+"Justiça e segurança":'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+"Mulheres":'<circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/>',
+"Governo e política":'<path d="M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M2 10h20L12 3z"/>',
+"Inclusão":'<circle cx="12" cy="4.5" r="1.5"/><path d="M5 8l7 1 7-1M12 9v5l-3 7M12 14l3 7"/>',
+"Meio ambiente e animais":'<path d="M5 19C5 9 11 5 20 4c0 9-4 15-13 15z"/><path d="M5 19l8-8"/>',
+"Agro":'<path d="M12 21V8"/><path d="M12 8c-2-1-3-3-3-5 2 1 3 3 3 5zM12 8c2-1 3-3 3-5-2 1-3 3-3 5zM12 13c-2-1-4-2-4-5 2 1 4 2 4 5zM12 13c2-1 4-2 4-5-2 1-4 2-4 5zM12 18c-2-1-4-2-4-5 2 1 4 2 4 5zM12 18c2-1 4-2 4-5-2 1-4 2-4 5z"/>',
+"Consumidor":'<circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.5 11h11L21 8H6.5"/>',
+"Internet e tecnologia":'<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>',
+"Previdência e assistência":'<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6a2 2 0 0 0 4 0"/>',
+"Crianças e adolescentes":'<circle cx="12" cy="6" r="3"/><path d="M8 21v-6H6l2-5h8l2 5h-2v6"/>',
+"Relações exteriores":'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+"Trânsito":'<path d="M4 15l1.5-5A2 2 0 0 1 7.4 8.5h9.2a2 2 0 0 1 1.9 1.5L20 15v4h-3v-2H7v2H4z"/><path d="M4 15h16"/>',
+"Homenagens e símbolos":'<circle cx="12" cy="9" r="5"/><path d="M9 13.5L8 21l4-2 4 2-1-7.5"/>',
+"_camara":'<path d="M2.5 8h19c0 5.2-4.3 9-9.5 9s-9.5-3.8-9.5-9z"/>',
+"_senado":'<path d="M2.5 16.5h19c0-5.2-4.3-9-9.5-9s-9.5 3.8-9.5 9z"/>',
+"_doc":'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+"_termo":'<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/>',
+"_cal":'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+"_vote":'<path d="M4 14h16v6H4z"/><path d="M8 14V5h8v9M10 9l1.5 1.5L14 8"/>',
+"_prop":'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/>',
+"_home":'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+"_filter":'<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
+"_x":'<path d="M6 6l12 12M18 6L6 18"/>',
+"_book":'<path d="M4 4h6a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v15h-7"/>'};
+const icon=(k,c)=>`<svg class="ico${c?' '+c:''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||ICO._doc}</svg>`;
+V[0].hl=true; V.find(v=>v.pid===174386).hl=true;
+V.forEach(v=>v.kind='v'); P.forEach(p=>p.kind='p');
+
+let props=P, votes=V, casa='', term='', tema='', sit='';
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const fd=s=>{if(!s)return'';const[y,m,d]=s.slice(0,10).split('-');return `${+d} ${MES[m-1]} ${y}`};
+const fds=s=>{if(!s)return'';const[,m,d]=s.slice(0,10).split('-');return `${+d} ${MES[m-1]}`};
+const nf=n=>n.toLocaleString('pt-BR');
+const sent=s=>s&&s===s.toUpperCase()?s.charAt(0)+s.slice(1).toLowerCase():s;
+const NOME={C:'Câmara',S:'Senado'};
+const link=(t,h,c)=>{const a=el('a','btn'+(c?' '+c:''),t);a.href=h;a.target='_blank';a.rel='noopener';return a};
+const fonte=o=>o.casa==='C'?`https://www.camara.leg.br/propostas-legislativas/${o.pid||o.id}`:`https://www25.senado.leg.br/web/atividade/materias/-/materia/${o.pid||o.id}`;
+const opinar=o=>o.casa==='C'?`https://www.camara.leg.br/enquetes/${o.pid||o.id}`:`https://www12.senado.leg.br/ecidadania/visualizacaomateria?id=${o.pid||o.id}`;
+const norm=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const okTerm=o=>!term||norm([o.idn,o.h,o.e,o.au,o.what,o.r,o.dec,temaDe(o)].join(' ')).includes(term);
+const okSit=(o,s)=>!s||(s==='N'?o.kind==='p':o.kind==='v'&&o.res===s);
+const hit=o=>(!casa||o.casa===casa)&&(!tema||temaDe(o)===tema)&&okSit(o,sit)&&okTerm(o);
+const ic=(k,c)=>{const s=el('span');s.innerHTML=icon(k,c);return s.firstChild};
+function paintIcons(root){root.querySelectorAll('[data-i]').forEach(s=>{s.replaceWith(ic(s.dataset.i))})}
+
+// Hemiciclo: cada bolinha é um parlamentar, da esquerda para a direita na ordem dos grupos.
+function hemi(groups,total){const R=total>200?12:5,r0=.38;const radii=[...Array(R)].map((_,i)=>r0+(1-r0)*i/(R-1));
+  const sum=radii.reduce((a,b)=>a+b,0);let per=radii.map(r=>Math.round(total*r/sum));per[R-1]+=total-per.reduce((a,b)=>a+b,0);
+  const seats=[];radii.forEach((r,i)=>{const n=per[i];for(let k=0;k<n;k++){const th=Math.PI*(1-(n===1?.5:k/(n-1)));seats.push({x:r*Math.cos(th),y:-r*Math.sin(th),th})}});
+  seats.sort((a,b)=>b.th-a.th);const dr=(1-r0)/(R-1)*.36;
+  const cls=[];groups.forEach(g=>{for(let i=0;i<g.n;i++)cls.push(g.c)});
+  const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','-1.08 -1.08 2.16 1.17');svg.setAttribute('class','hemi');svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',groups.map(g=>`${g.l} ${g.n}`).join(', '));
+  seats.forEach((s,i)=>{const c=document.createElementNS(ns,'circle');c.setAttribute('cx',s.x.toFixed(3));c.setAttribute('cy',s.y.toFixed(3));const k=cls[i]||'o';c.setAttribute('r',(k==='n'?dr*.74:k==='o'?dr*.5:dr).toFixed(3));if(k==='n')c.setAttribute('stroke-width',(dr*.5).toFixed(3));c.setAttribute('class','h-'+k);svg.append(c)});
+  return svg}
+function groupsOf(o){const tot=o.casa==='S'?81:513;
+  if(o.voters){const g=o.voters;const n=k=>(g[k]||[]).length;const s=n('Sim'),na=n('Não'),a=n('Abstenção');return [{l:'Sim',n:s,c:'s'},{l:'Não',n:na,c:'n'},{l:'Abstenção',n:a,c:'a'},{l:'Não votaram',n:tot-s-na-a,c:'o'}]}
+  const a=o.abs||0;return [{l:'Sim',n:o.sim,c:'s'},{l:'Não',n:o.nao,c:'n'},{l:'Abstenção',n:a,c:'a'},{l:'Não votaram',n:Math.max(0,tot-o.sim-o.nao-a),c:'o'}]}
+function legend(gs){const d=el('div','legend');gs.filter(g=>g.n).forEach(g=>{const s=el('span');const i=el('i');i.className='l-'+g.c;s.append(i,`${g.l} ${g.n}`);d.append(s)});return d}
+
+function votersUI(c,g){const bar=el('div','vbtns'),panel=el('div','vlist');panel.hidden=true;let open=null;const btns=[];
+  for(const [l,names] of Object.entries(g)){if(l!=='Sim'&&l!=='Não'&&l!=='Abstenção')continue;const b=el('button','vbtn'+(l==='Sim'?' s':l==='Não'?' n':''),`Quem votou ${l}`);b.type='button';b.setAttribute('aria-expanded','false');btns.push(b);
+    b.onclick=()=>{btns.forEach(x=>x.setAttribute('aria-expanded','false'));if(open===l){open=null;panel.hidden=true;return}open=l;b.setAttribute('aria-expanded','true');
+      const pc={};names.forEach(n=>{const p=n.split('|')[1];pc[p]=(pc[p]||0)+1});
+      const ul=el('ul');names.forEach(n=>{const [nm,p,uf]=n.split('|');const li=el('li',null,nm+' ');li.append(el('small',null,`${p}-${uf}`));ul.append(li)});
+      panel.replaceChildren(el('p',null,'Por partido: '+Object.entries(pc).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`${p} ${n}`).join(' · ')),ul);panel.hidden=false};
+    bar.append(b)}
+  if(btns.length)c.append(bar,panel)}
+
+function head(o,tagTxt,tagCls){const h=el('div','chead');const t=el('div','tile');t.append(ic(temaDe(o)||'_doc'));h.append(t);if(tagTxt)h.append(el('span','tag'+(tagCls?' '+tagCls:''),tagTxt));return h}
+function meta(o,extra){const m=el('div','meta');m.append(el('span','c '+o.casa,NOME[o.casa]),el('span',null,o.idn));extra.filter(Boolean).forEach(x=>m.append(el('span',null,x)));return m}
+function acts(o){const f=el('div','foot');f.append(el('span'));const a=el('div','acts');a.append(link('Opinar ↗',opinar(o)),link('Fonte ↗',fonte(o),'pri'));f.append(a);return f}
+
+function voteCard(o){const c=el('article','card'+(o.hl?' dark wide feat':''));
+  c.append(head(o,o.res==='A'?'✓ Aprovado':'✕ Rejeitado',o.res),meta(o,[fds(o.d),o.sim==null&&!o.steps?'votação simbólica':'']),el('p','h',o.h||o.r));
+  if(o.sim!=null){const gs=groupsOf(o);const sc=el('div','score');const b=el('div','big',nf(o.sim));b.append(el('small',null,'×'),document.createTextNode(nf(o.nao)));sc.append(b,hemi(gs,o.casa==='S'?81:513));c.append(sc,legend(gs));
+    if(o.voters)votersUI(c,o.voters)}
+  const d=el('details','more');d.append(el('summary',null,'Entenda'));const inn=el('div','in');
+  if(o.r)inn.append(el('p',null,o.r));if(o.dec)inn.append(el('p','dec',o.dec));
+  const of=el('p','muted','Texto oficial: '+(o.what||''));inn.append(of);
+  if(o.steps&&o.steps.length){const ol=el('ol','steps');o.steps.forEach(s=>ol.append(el('li',null,s[0])));inn.append(ol)}
+  d.append(inn);c.append(d,el('div','grow'),acts(o));return c}
+
+function propCard(o){const c=el('article','card prop');c.append(head(o,fds(o.d)),el('p','h',o.h),meta(o,[]));
+  const d=el('details','more');d.append(el('summary',null,'Entenda'));const inn=el('div','in');inn.append(el('p',null,o.r));
+  if(o.au)inn.append(el('p','muted','Autoria: '+o.au));if(o.sit)inn.append(el('p','muted','Situação: '+sent(o.sit)));d.append(inn);
+  c.append(d,el('div','grow'),acts(o));return c}
+
+function fill(box,arr,fn,msg){box.replaceChildren();const f=arr.filter(hit);if(!f.length)box.append(el('div','empty',msg));else f.forEach(o=>box.append(fn(o)))}
+function fbtn(label,n,on,fn,iconKey,dot){const b=el('button','fbtn');b.type='button';if(iconKey)b.append(ic(iconKey));if(dot){const d=el('i','dot');if(dot==='var(--nao)')d.style.boxShadow='inset 0 0 0 2px var(--nao)';else d.style.background=dot;b.append(d)}
+  b.append(el('span',null,label),el('span','n',String(n)));b.setAttribute('aria-pressed',String(on));b.onclick=()=>{fn();closeSide()};return b}
+function filters(){
+  const all=[...props,...votes];
+  $('casas').replaceChildren(...[['','Tudo'],['C','Câmara'],['S','Senado']].map(([k,t])=>{const b=el('button');if(k)b.append(ic(k==='C'?'_camara':'_senado'));b.append(el('span',null,t));b.type='button';b.setAttribute('aria-pressed',String(casa===k));b.onclick=()=>{casa=k;render()};return b}));
+  const base=all.filter(o=>(!casa||o.casa===casa)&&(!tema||temaDe(o)===tema)&&okTerm(o));
+  $('sits').replaceChildren(...[['','Tudo',null],['A','Aprovadas','var(--sim)'],['R','Rejeitadas','var(--nao)'],['N','Propostas novas',null]].map(([k,t,dot])=>fbtn(t,base.filter(o=>okSit(o,k)).length,sit===k,()=>{sit=k;render()},k==='N'?'_prop':null,dot||(k==='N'?null:'transparent'))));
+  const n={};all.filter(o=>(!casa||o.casa===casa)&&okSit(o,sit)&&okTerm(o)).forEach(o=>{const t=temaDe(o);if(t)n[t]=(n[t]||0)+1});
+  $('temas').replaceChildren(...Object.entries(n).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'pt')).map(([t,c])=>fbtn(t,c,tema===t,()=>{tema=tema===t?'':t;render()},t)));
+}
+function kpis(){const ap=votes.filter(v=>v.res==='A').length,rj=votes.filter(v=>v.res==='R').length;
+  $('kpis').replaceChildren(...[[votes.length,'votações'],[ap,'aprovadas'],[rj,'rejeitadas'],[props.length,'propostas novas']].map(([b,s])=>{const d=el('div','kpi');d.append(el('div','big',nf(b)),el('span',null,s));return d}));
+  let hoje;try{hoje=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'})}catch(e){hoje=new Date().toISOString().slice(0,10)}const dias=Math.round((Date.parse('2026-11-23')-Date.parse(hoje))/864e5);$('emDias').textContent=dias>1?`em ${dias} dias`:dias===1?'amanhã':dias===0?'hoje':'já passou';
+}
+function render(){filters();kpis();
+  fill($('votes'),votes,voteCard,'Nenhuma votação com esses filtros.');
+  fill($('props'),props,propCard,'Nenhuma proposta com esses filtros.')}
+function setStatus(live){$('status').classList.toggle('live',live);$('statusTxt').textContent=live?'Atualizado agora':`Dados de ${fd(SNAP_DATE)}`;$('heroUpd').textContent=live?'ao vivo':`dados de ${fds(SNAP_DATE)}`}
+
+// Menu lateral no celular
+const side=$('side');function closeSide(){side.classList.remove('open')}
+$('openSide').onclick=()=>{side.classList.add('open');$('closeSide').hidden=false;$('closeSide').focus()};$('closeSide').onclick=closeSide;
+$('limpar').onclick=()=>{casa='';tema='';sit='';term='';$('q').value='';render()};
+$('q').oninput=e=>{term=norm(e.target.value.trim());render()};
+// Menu flutuante: âncoras para as seções
+const fnav=$('fnav'),tog=$('fnavTog'),links=[...fnav.querySelectorAll('.fnav-list a')];
+function setOpen(o){fnav.classList.toggle('open',o);tog.setAttribute('aria-expanded',String(o))}
+tog.onclick=()=>setOpen(!fnav.classList.contains('open'));
+links.forEach(a=>a.addEventListener('click',()=>setOpen(false)));
+document.addEventListener('click',e=>{if(!fnav.contains(e.target))setOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
+function markActive(){const y=window.scrollY+140;let cur=links[0];
+  links.forEach(a=>{const s=document.getElementById(a.dataset.s);if(s&&s.getBoundingClientRect().top+window.scrollY<=y)cur=a});
+  if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)cur=links[links.length-1];
+  links.forEach(a=>a.toggleAttribute('aria-current',a===cur));$('fnavCur').textContent=cur.textContent.trim()}
+window.addEventListener('scroll',markActive,{passive:true});window.addEventListener('resize',markActive);
+paintIcons(document);setStatus(false);render();markActive();
+
+/* ---------- Termômetro ---------- */
+const LS='vigia-termometro-v1';
+let mine={a:{},p:[]};try{mine=Object.assign(mine,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
+let shared=null, mode='local', db=null, myId=null, saving=false, pending=false, sugOk=false;
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(mine))}catch(e){}}
+function tally(){const t={q:{},p:{},n:0};const add=(a,p)=>{t.n++;Object.entries(a||{}).forEach(([q,v])=>{t.q[q]=t.q[q]||{};t.q[q][v]=(t.q[q][v]||0)+1});(p||[]).forEach(x=>t.p[x]=(t.p[x]||0)+1)};
+  let meIn=false;(shared||[]).forEach(d=>{if(d.id===myId)meIn=true;add(d.a,d.p)});if(!meIn&&(Object.keys(mine.a).length||mine.p.length))add(mine.a,mine.p);return t}
+function bars(rows,total){const r=el('div','res');rows.forEach(([lab,n,cls])=>{const row=el('div','rrow');const b=el('div','rbar');const i=el('i',cls);i.style.width=(total?n/total*100:0)+'%';b.append(i);
+  row.append(el('span',null,lab),b,el('em',null,total?Math.round(n/total*100)+'%':'–'));r.append(row)});return r}
+async function persist(){if(mode!=='shared'||!myId)return;if(saving){pending=true;return}saving=true;
+  try{await db.collection('respostas').doc(myId).set({a:mine.a,p:mine.p,at:Date.now()})}catch(e){mode='readonly';renderQuiz()}
+  saving=false;if(pending){pending=false;persist()}}
+function renderQuiz(){const box=$('quiz');box.replaceChildren();const t=tally();
+  QUIZ.forEach((q,i)=>{const c=el('article','card'+(i===0?' dark':''));const h=el('div','chead');const tl=el('div','tile');tl.append(ic(q.t));h.append(tl,el('span','tag',q.ref));
+    c.append(h,el('p','h',q.q));const bt=el('div','qbtns');OPC.forEach(([k,l])=>{const b=el('button','qb',l);b.type='button';b.setAttribute('aria-pressed',String(mine.a[q.id]===k));
+      b.onclick=()=>{mine.a[q.id]=k;saveLocal();renderQuiz();persist()};bt.append(b)});c.append(bt);
+    const cnt=t.q[q.id]||{};const tot=(cnt.sim||0)+(cnt.nao||0)+(cnt.ns||0);
+    if(mine.a[q.id]||tot){c.append(bars([['Sim',cnt.sim||0,'sim'],['Não',cnt.nao||0,'nao'],['Não sei',cnt.ns||0,'']],tot),el('p','muted',`${nf(tot)} ${tot===1?'resposta':'respostas'}`))}
+    else c.append(el('p','muted','Responda para ver o resultado.'));
+    const f=el('div','foot');f.append(el('span'));f.append(link('Sobre a proposta ↗',q.url));c.append(el('div','grow'),f);box.append(c)});
+  // Prioridades
+  const pc=el('article','card wide');const ph=el('div','chead');const pt=el('div','tile');pt.append(ic('_termo'));ph.append(pt,el('span','tag','Escolha até 3'));
+  pc.append(ph,el('p','h','O que o Congresso deveria priorizar?'));const chips=el('div','chips');
+  PRIORIDADES.forEach(x=>{const b=el('button','pill');b.type='button';b.append(ic(x),document.createTextNode(x));const on=mine.p.includes(x);b.setAttribute('aria-pressed',String(on));
+    b.onclick=()=>{if(on)mine.p=mine.p.filter(y=>y!==x);else{if(mine.p.length>=3)mine.p.shift();mine.p.push(x)}saveLocal();renderQuiz();persist()};chips.append(b)});
+  pc.append(chips);const top=Object.entries(t.p).sort((a,b)=>b[1]-a[1]).slice(0,6);const ptot=Math.max(1,t.n);
+  if(top.length){pc.append(el('p','muted','Mais escolhidos'),bars(top.map(([k,n])=>[k.split(' ')[0],n,'']),ptot))}box.append(pc);
+  // Sugestão
+  const sc=el('article','card');const sh=el('div','chead');const st=el('div','tile');st.append(ic('_prop'));sh.append(st,el('span','tag','Sugestão'));
+  sc.append(sh,el('p','h','Sugira um assunto para a pauta'));const ta=el('textarea','sug');ta.placeholder='Ex.: transporte público mais barato na minha cidade';ta.maxLength=400;sc.append(ta);
+  const sb=el('button','btn pri','Enviar sugestão');sb.type='button';const okp=el('p','ok',sugOk?'Recebido, obrigado!':'');
+  sb.onclick=async()=>{const v=ta.value.trim();if(!v)return;
+    if(mode==='shared'&&myId){try{await db.collection('sugestoes').doc(myId).set({texto:v.slice(0,400),at:Date.now()});sugOk=true;ta.value='';okp.textContent='Recebido, obrigado!'}catch(e){okp.textContent='Não foi possível enviar daqui. Tente pelo site publicado.'}}
+    else okp.textContent='As sugestões serão recebidas quando o painel estiver publicado para todos.'};
+  const f=el('div','foot');f.append(okp,sb);sc.append(el('div','grow'),f);box.append(sc);
+  $('thermoNote').textContent=mode==='shared'?`Resultado de ${nf(t.n)} ${t.n===1?'pessoa':'pessoas'} até agora. É uma consulta informal, não uma pesquisa.`:
+    mode==='readonly'?'Você vê o resultado geral, mas sua resposta fica guardada só neste aparelho.':'Sua resposta fica guardada neste aparelho. O resultado coletivo aparece quando o painel estiver publicado para todos.'}
+renderQuiz();
+(async()=>{try{if(!window.claude||!claude.use)return;const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d)return;db=d;
+  myId=u?await u.id():null;const can=u?await u.can('data.write'):null;mode=(myId&&can!==false)?'shared':'readonly';
+  const timer=setTimeout(()=>{if(shared===null){mode=mode==='shared'?mode:'local';renderQuiz()}},10000);
+  db.collection('respostas').limit(1000).onSnapshot(snap=>{clearTimeout(timer);shared=snap.docs.map(x=>({id:x.id,...(x.data()||{})}));
+    const me=shared.find(x=>x.id===myId);if(me&&!Object.keys(mine.a).length&&!mine.p.length){mine.a=me.a||{};mine.p=me.p||[];saveLocal()}renderQuiz()},()=>{clearTimeout(timer);renderQuiz()});
+  renderQuiz();if(mode==='shared'&&(Object.keys(mine.a).length||mine.p.length))persist();
+}catch(e){}})();
+
+/* Atualização ao vivo: funciona quando a página está hospedada em um site próprio.
+   Se o navegador bloquear a consulta, o retrato acima continua valendo. */
+(async()=>{
+  const CA='https://dadosabertos.camara.leg.br/api/v2',SE='https://legis.senado.leg.br/dadosabertos';
+  const get=async u=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(u,{headers:{Accept:'application/json'},signal:c.signal});if(!r.ok)throw 0;return {j:await r.json(),total:r.headers.get('x-total-count')}}finally{clearTimeout(t)}};
+  const pool=async(a,n,fn)=>{const out=[];let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<a.length){const k=i++;try{out[k]=await fn(a[k])}catch(e){out[k]=null}}}));return out};
+  const ago=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+  try{
+    const [cl,cv,sv,...sp]=await Promise.all([
+      get(`${CA}/proposicoes?siglaTipo=PL,PEC,PLP,MPV&ordem=DESC&ordenarPor=id&itens=24`),
+      get(`${CA}/votacoes?ordem=DESC&ordenarPor=dataHoraRegistro&itens=100`),
+      get(`${SE}/votacao?dataInicio=${ago(75)}&dataFim=${ago(0)}`),
+      ...['PL','PEC','PLP'].map(s=>get(`${SE}/processo?sigla=${s}&dataInicioApresentacao=${ago(21)}`))]);
+    const deps={};try{(await get(`${CA}/deputados?itens=1000`)).j.dados.forEach(d=>deps[d.nome]=`${d.nome} (${d.siglaPartido}/${d.siglaUf})`)}catch(e){}
+    const cp=(await pool(cl.j.dados,3,async p=>{const d=(await get(`${CA}/proposicoes/${p.id}`)).j.dados;let au='';try{au=(await get(`${CA}/proposicoes/${p.id}/autores`)).j.dados.slice(0,3).map(a=>deps[a.nome]||a.nome).join(', ')}catch(e){}
+      const s=d.statusProposicao||{};return {casa:'C',id:p.id,idn:`${p.siglaTipo} ${p.numero}/${p.ano}`,e:p.ementa||'',d:(d.dataApresentacao||'').slice(0,10),au,sit:s.descricaoSituacao||s.descricaoTramitacao||''}})).filter(Boolean);
+    const plen=cv.j.dados.filter(v=>v.siglaOrgao==='PLEN').slice(0,30);
+    const det=await pool(plen,3,async v=>{const x=(await get(`${CA}/votacoes/${v.id}`)).j.dados;const p=(x.proposicoesAfetadas||[])[0]||(x.objetosPossiveis||[])[0];return p?{v,p}:null});
+    const g=new Map();det.filter(Boolean).forEach(({v,p})=>{if(!g.has(p.id))g.set(p.id,{casa:'C',pid:p.id,idn:`${p.siglaTipo} ${p.numero}/${p.ano}`,e:(p.ementa||'').replace(/\s+/g,' '),d:v.data,steps:[]});g.get(p.id).steps.unshift([v.descricao,v.aprovacao])});
+    const cvs=[...g.values()].map(o=>{const main=o.steps.find(s=>/Sim:\s*\d+/.test(s[0]))||[...o.steps].reverse().find(s=>/^(Aprovad|Rejeitad)[oa] (o|a) (Projeto|Medida|Substitutivo|Subemenda|Proposta)/.test(s[0]))||o.steps[o.steps.length-1];
+      const m=main[0].match(/Sim:\s*(\d+);\s*Não:\s*(\d+)(?:;\s*Abstenção:\s*(\d+))?/);o.what=main[0].replace(/\s*Sim:.*$/,'');o.res=main[1]===1?'A':main[1]===0?'R':null;if(m){o.sim=+m[1];o.nao=+m[2];o.abs=+(m[3]||0)}return o});
+    const svs=sv.j.map(v=>{const c={};(v.votos||[]).forEach(x=>c[x.siglaVotoParlamentar]=(c[x.siglaVotoParlamentar]||0)+1);const tot=(v.votos||[]).length;const o={casa:'S',pid:v.codigoMateria,idn:v.identificacao,e:v.ementa||'',d:v.dataSessao,res:v.resultadoVotacao==='A'?'A':v.resultadoVotacao==='R'?'R':null,what:v.descricaoVotacao};
+      if(v.votacaoSecreta==='S'){o.sec=true;o.votou=c['Votou']||0}else{const L={'P-NRV':'Presente, não registrou voto','AP':'Ausente em atividade parlamentar'};const g={};(v.votos||[]).forEach(x=>{const l=L[x.siglaVotoParlamentar]||x.siglaVotoParlamentar;(g[l]=g[l]||[]).push(`${x.nomeParlamentar}|${x.siglaPartidoParlamentar}|${x.siglaUFParlamentar}`)});o.voters=g;o.sim=c['Sim']||0;o.nao=c['Não']||0;o.abs=c['Abstenção']||0;o.out=tot-o.sim-o.nao-o.abs}return o});
+    const sps=sp.flatMap(r=>Array.isArray(r.j)?r.j:[]).sort((a,b)=>(b.dataApresentacao||'').localeCompare(a.dataApresentacao||'')||b.id-a.id).slice(0,20)
+      .map(p=>({casa:'S',id:p.codigoMateria,idn:p.identificacao,e:p.ementa||'',d:p.dataApresentacao,au:p.autoria||'',sit:p.situacaoAtual||''}));
+    if(!cp.length||!sps.length)return;
+    props=[...cp,...sps].sort((a,b)=>b.d.localeCompare(a.d));
+    votes=[...cvs,...svs].sort((a,b)=>b.d.localeCompare(a.d));
+    const K=o=>o.casa+(o.pid||o.id),snap=new Map([...P,...V].map(o=>[K(o),o]));
+    [...props,...votes].forEach(o=>{const x=snap.get(K(o));if(x){o.r=o.r||x.r;o.t=o.t||x.t;o.h=o.h||x.h}o.h=o.h||o.r||o.e;o.kind=o.what!==undefined?'v':'p'});
+    setStatus(true);render();
+  }catch(e){/* mantém o retrato */}
+})();
+
+/* Pauta da Câmara ao vivo: próximas sessões de votação e os itens da pauta, direto da API. */
+(async()=>{try{
+  const CA='https://dadosabertos.camara.leg.br/api/v2',H={headers:{Accept:'application/json'}};
+  const dia=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+  const r=await fetch(`${CA}/eventos?idOrgao=180&dataInicio=${dia(0)}&dataFim=${dia(14)}&itens=50`,H);if(!r.ok)return;
+  const ev=(await r.json()).dados.filter(e=>/Deliberativa/.test(e.descricaoTipo||'')&&!/Não Deliberativa/.test(e.descricaoTipo||'')).sort((a,b)=>a.dataHoraInicio.localeCompare(b.dataHoraInicio)).slice(0,3);
+  const box=$('pautaLive');const f=document.createDocumentFragment();
+  for(const e of ev){const p=await fetch(`${CA}/eventos/${e.id}/pauta`,H);if(!p.ok)continue;const it=((await p.json()).dados||[]);if(!it.length)continue;
+    f.append(el('p','what',`Pauta atualizada · sessão de ${fd(e.dataHoraInicio)}`));const ul=el('ul','plainlist');
+    it.forEach(x=>{const q=x.proposicao_||x.proposicaoRelacionada_||{};const nm=q.siglaTipo?`${q.siglaTipo} ${q.numero}/${q.ano}`:(x.titulo||'');const em=(q.ementa||'').replace(/\s+/g,' ');ul.append(el('li',null,em?`${nm} · ${em.length>140?em.slice(0,140).trimEnd()+'…':em}`:nm))});
+    f.append(ul)}
+  if(f.childNodes.length)box.replaceChildren(f);
+}catch(e){}})();
+</script>
+
+</body></html>
