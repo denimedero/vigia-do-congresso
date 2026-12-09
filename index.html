@@ -313,10 +313,10 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
       <div class="kpis" id="kpis"></div>
     </article>
     <article class="card">
-      <div class="chead"><div class="tile"><span data-i="_camara"></span></div><span class="tag">Câmara</span></div>
+      <div class="chead"><div class="tile" id="proxTile"><span data-i="_camara"></span></div><span class="tag" id="proxTag">Câmara</span></div>
       <div class="lab"><span>Próxima votação</span></div>
-      <div class="datebox"><div class="big">23</div><div><div class="h">nov</div><div class="muted" id="emDias"></div></div></div>
-      <p class="muted">Ajuste fiscal (PLP 299) em pauta</p>
+      <div class="datebox"><div class="big" id="proxDia">23</div><div><div class="h" id="proxMes">nov</div><div class="muted" id="emDias"></div></div></div>
+      <p class="muted" id="proxTxt">Ajuste fiscal (PLP 299) em pauta</p>
     </article>
     <article class="card">
       <div class="chead"><div class="tile"><span data-i="_termo"></span></div><span class="tag">5 perguntas</span></div>
@@ -326,8 +326,8 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
     </article>
   </div>
 
-  <div class="sec" id="pauta"><h2>Na pauta</h2><p>Agenda oficial consultada em 20 nov 2026.</p></div>
-  <div class="bento">
+  <div class="sec" id="pauta"><h2>Na pauta</h2><p id="pautaSub">Agenda oficial consultada em 20 nov 2026.</p></div>
+  <div class="bento" id="pautaBox">
     <article class="card dark wide feat">
       <div class="chead"><div class="tile"><span data-i="Economia e impostos"></span></div><span class="tag">Seg 23 nov · 18h</span></div>
       <div class="meta"><span class="c C">Câmara</span><span>PLP 299/2026</span><span>Já aprovado no Senado</span></div>
@@ -349,8 +349,7 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
         <li><span data-i="Relações exteriores"></span><span><b>Guiana</b> · 2 acordos de cooperação</span></li>
         <li><span data-i="_doc"></span><span><b>+8 projetos</b> em urgência</span></li>
       </ul>
-      <div id="pautaLive"></div>
-    </article>
+          </article>
     <article class="card">
       <div class="chead"><div class="tile"><span data-i="_senado"></span></div><span class="tag">Senado</span></div>
       <div class="score"><div class="big">7</div></div>
@@ -655,7 +654,7 @@ function filters(){
 }
 function kpis(){const ap=votes.filter(v=>v.res==='A').length,rj=votes.filter(v=>v.res==='R').length;
   $('kpis').replaceChildren(...[[votes.length,'votações'],[ap,'aprovadas'],[rj,'rejeitadas'],[props.length,'propostas novas']].map(([b,s])=>{const d=el('div','kpi');d.append(el('div','big',nf(b)),el('span',null,s));return d}));
-  let hoje;try{hoje=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'})}catch(e){hoje=new Date().toISOString().slice(0,10)}const dias=Math.round((Date.parse('2026-11-23')-Date.parse(hoje))/864e5);$('emDias').textContent=dias>1?`em ${dias} dias`:dias===1?'amanhã':dias===0?'hoje':'já passou';
+  let hoje;try{hoje=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'})}catch(e){hoje=new Date().toISOString().slice(0,10)}if(window.PROX_LIVE)return;const dias=Math.round((Date.parse('2026-11-23')-Date.parse(hoje))/864e5);$('emDias').textContent=dias>1?`em ${dias} dias`:dias===1?'amanhã':dias===0?'hoje':'já passou';
 }
 function render(){filters();kpis();
   fill($('votes'),votes,voteCard,'Nenhuma votação com esses filtros.');
@@ -762,19 +761,87 @@ renderQuiz();
   }catch(e){/* mantém o retrato */}
 })();
 
-/* Pauta da Câmara ao vivo: próximas sessões de votação e os itens da pauta, direto da API. */
+/* Pauta ao vivo (Câmara e Senado): próxima sessão de votação de cada Casa e os itens da pauta,
+   direto das APIs oficiais. Se a consulta falhar, o retrato acima continua valendo. */
 (async()=>{try{
-  const CA='https://dadosabertos.camara.leg.br/api/v2',H={headers:{Accept:'application/json'}};
-  const dia=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
-  const r=await fetch(`${CA}/eventos?idOrgao=180&dataInicio=${dia(0)}&dataFim=${dia(14)}&itens=50`,H);if(!r.ok)return;
-  const ev=(await r.json()).dados.filter(e=>/Deliberativa/.test(e.descricaoTipo||'')&&!/Não Deliberativa/.test(e.descricaoTipo||'')).sort((a,b)=>a.dataHoraInicio.localeCompare(b.dataHoraInicio)).slice(0,3);
-  const box=$('pautaLive');const f=document.createDocumentFragment();
-  for(const e of ev){const p=await fetch(`${CA}/eventos/${e.id}/pauta`,H);if(!p.ok)continue;const it=((await p.json()).dados||[]);if(!it.length)continue;
-    f.append(el('p','what',`Pauta atualizada · sessão de ${fd(e.dataHoraInicio)}`));const ul=el('ul','plainlist');
-    it.forEach(x=>{const q=x.proposicao_||x.proposicaoRelacionada_||{};const nm=q.siglaTipo?`${q.siglaTipo} ${q.numero}/${q.ano}`:(x.titulo||'');const em=(q.ementa||'').replace(/\s+/g,' ');ul.append(el('li',null,em?`${nm} · ${em.length>140?em.slice(0,140).trimEnd()+'…':em}`:nm))});
-    f.append(ul)}
-  if(f.childNodes.length)box.replaceChildren(f);
-}catch(e){}})();
+  const CA='https://dadosabertos.camara.leg.br/api/v2',SE='https://legis.senado.leg.br/dadosabertos';
+  const J=async u=>{for(let k=0;k<3;k++){try{const r=await fetch(u,{headers:{Accept:'application/json'}});if(r.ok)return await r.json()}catch(e){}await new Promise(r=>setTimeout(r,700*(k+1)))}return null};
+  const sp=n=>{const d=new Date(Date.now()+n*864e5);try{return d.toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'})}catch(e){return d.toISOString().slice(0,10)}};
+  const hoje=sp(0);
+  const SEM=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const sem=d=>SEM[new Date(d+'T12:00:00').getDay()];
+  const hh=h=>{if(!h)return'';const[a,b]=h.split(':');return `${+a}h${b&&b!=='00'?b:''}`};
+  const SIG=/^(PL|PLP|PEC|MPV|PDL|PLN|PRC|PLV|MSC)$/;
+  const cap=t=>{t=(t||'').replace(/\s+/g,' ').trim();return t.charAt(0).toUpperCase()+t.slice(1)};
+  const curto=(t,n)=>{t=cap(t);return t.length>n?t.slice(0,n).replace(/\s+\S*$/,'')+'…':t};
+  const estado=(sit,data)=>/andamento|suspens|aberta/i.test(sit)?'agora':(data>=hoje&&!/encerrad|realizad|cancelad/i.test(sit))?'prox':'ult';
+
+  // Câmara
+  const cam=await (async()=>{
+    const ev=await J(`${CA}/eventos?idOrgao=180&dataInicio=${sp(-10)}&dataFim=${sp(30)}&itens=100`);if(!ev)return null;
+    const all=ev.dados.slice().sort((a,b)=>a.dataHoraInicio.localeCompare(b.dataHoraInicio));
+    const sol=all.filter(e=>/Solene/.test(e.descricaoTipo||'')&&e.dataHoraInicio.slice(0,10)>=hoje&&!/Cancelad|Encerrad/.test(e.situacao||''));
+    const del=all.filter(e=>/Deliberativa/.test(e.descricaoTipo||'')&&!/Não Deliberativa/.test(e.descricaoTipo||'')&&!/Cancelad/.test(e.situacao||''));
+    const e=del.find(e=>estado(e.situacao,e.dataHoraInicio.slice(0,10))!=='ult')||del[del.length-1];
+    const o={casa:'C',sol,ok:true};if(!e)return o;
+    Object.assign(o,{data:e.dataHoraInicio.slice(0,10),hora:hh(e.dataHoraInicio.slice(11,16)),st:estado(e.situacao,e.dataHoraInicio.slice(0,10)),url:`https://www.camara.leg.br/evento-legislativo/${e.id}`});
+    const p=await J(`${CA}/eventos/${e.id}/pauta`);const it=(p&&p.dados)||[];const seen=new Set();o.req=0;o.itens=[];
+    for(const x of it){const a=x.proposicao_||{},r=x.proposicaoRelacionada_||{};
+      if(a.siglaTipo==='REQ'){o.req++;continue}
+      const b=SIG.test(a.siglaTipo||'')?a:(r.siglaTipo?r:a);const idn=b.siglaTipo?`${b.siglaTipo} ${+b.numero}/${b.ano}`:(x.titulo||'');
+      if(!idn||seen.has(idn))continue;seen.add(idn);o.itens.push({idn,e:b.ementa||'',url:b.id?`https://www.camara.leg.br/propostas-legislativas/${b.id}`:''})}
+    return o})();
+
+  // Senado
+  const sen=await (async()=>{
+    const mes=n=>{const d=new Date(hoje+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,7).replace('-','')+'01'};
+    let ss=[];for(const n of [0,1]){const j=await J(`${SE}/plenario/agenda/mes/${mes(n)}.json`);const x=j&&j.AgendaPlenario&&j.AgendaPlenario.Sessoes&&j.AgendaPlenario.Sessoes.Sessao;if(x)ss=ss.concat(x);
+      if(ss.some(s=>/DELIBERATIVA/.test(s.TipoSessao||'')&&!/NÃO DELIBERATIVA/.test(s.TipoSessao)&&s.Casa==='SF'&&s.Data>=hoje&&!/cancelad/i.test(s.SituacaoSessao||'')))break}
+    if(!ss.length)return null;
+    const del=ss.filter(s=>/DELIBERATIVA/.test(s.TipoSessao||'')&&!/NÃO DELIBERATIVA/.test(s.TipoSessao)&&s.Casa==='SF'&&!/cancelad|não realizada/i.test(s.SituacaoSessao||'')).sort((a,b)=>(a.Data+a.Hora).localeCompare(b.Data+b.Hora));
+    const s=del.find(s=>estado(s.SituacaoSessao||'',s.Data)!=='ult')||del[del.length-1];
+    const o={casa:'S',ok:true};if(!s)return o;
+    const m=s.Materias?[].concat(s.Materias.Materia||[]):[];
+    Object.assign(o,{data:s.Data,hora:hh(s.Hora),st:estado(s.SituacaoSessao||'',s.Data),url:'https://www25.senado.leg.br/web/atividade/sessao-plenaria',req:0,
+      itens:m.sort((a,b)=>(+a.SequenciaOrdem||0)-(+b.SequenciaOrdem||0)).map(x=>({idn:(x.DescricaoIdentificacaoMateria||'').replace(/\s*\(.*\)$/,''),e:x.EmentaPapeleta||x.Ementa||'',url:x.CodigoMateria?`https://www25.senado.leg.br/web/atividade/materias/-/materia/${x.CodigoMateria}`:''}))});
+    return o})();
+
+  if(!cam&&!sen)return;
+
+  // Cartões da seção "Na pauta"
+  const ROT={agora:'sessão acontecendo agora',prox:'próxima sessão',ult:'última sessão'};
+  const quando=o=>o.st==='agora'?`Agora · ${o.hora}`:`${sem(o.data)} ${fds(o.data)}${o.hora?' · '+o.hora:''}`;
+  const card=(o,cls)=>{const a=el('article','card'+(cls?' '+cls:''));const nome=NOME[o.casa];
+    const ch=el('div','chead');const t=el('div','tile');t.append(ic(o.casa==='C'?'_camara':'_senado'));ch.append(t,el('span','tag',o.data?quando(o):nome));a.append(ch);
+    const lab=el('div','lab');const l=el('span','c '+o.casa,`${nome} · ${o.data?ROT[o.st]:'sem sessão marcada'}`);lab.append(l);
+    if(o.itens&&o.itens.length)lab.append(el('span',null,`${o.itens.length+o.req} ${o.itens.length+o.req===1?'item':'itens'}`));a.append(lab);
+    if(!o.data){a.append(el('p','muted','Nenhuma sessão de votação marcada nas próximas semanas.'));return a}
+    if(!o.itens||!o.itens.length){a.append(el('p','muted',o.st==='ult'?'A próxima sessão de votação ainda não foi marcada.':'A pauta desta sessão ainda não foi divulgada.'));}
+    else{const ul=el('ul','plist');const max=cls==='wide'?7:5;
+      o.itens.slice(0,max).forEach(x=>{const li=el('li');li.append(ic('_doc'));const sp_=el('span');const b=el(x.url?'a':'b',null,x.idn);if(x.url){b.href=x.url;b.target='_blank';b.rel='noopener';b.style.fontWeight=500;b.style.color='inherit'}sp_.append(b,document.createTextNode(x.e?' · '+curto(x.e,cls==='wide'?140:90):''));li.append(sp_);ul.append(li)});
+      const resto=o.itens.length-max;if(resto>0){const li=el('li');li.append(ic('_doc'));li.append(el('span',null,`+${resto} ${resto===1?'outro item':'outros itens'}`));ul.append(li)}
+      if(o.req){const li=el('li');li.append(ic('_doc'));li.append(el('span',null,`+${o.req} ${o.req===1?'pedido':'pedidos'} de urgência`));ul.append(li)}
+      a.append(ul)}
+    if(o.st==='ult'&&o.itens&&o.itens.length)a.append(el('p','muted',`Pauta da última sessão, de ${fd(o.data)}. A próxima ainda não foi marcada.`));
+    const f=el('div','foot');f.append(el('span'));const ac=el('div','acts');ac.append(link('Pauta completa ↗',o.url,'pri'));f.append(ac);a.append(f);return a};
+  const cards=[];
+  if(cam&&cam.ok)cards.push(card(cam,'wide'));
+  if(sen&&sen.ok)cards.push(card(sen));
+  if(cam&&cam.sol&&cam.sol.length){const a=el('article','card');const ch=el('div','chead');const t=el('div','tile');t.append(ic('Homenagens e símbolos'));ch.append(t,el('span','tag','Sem votação'));a.append(ch,el('p','h','Sessões solenes'));
+    const ul=el('ul','plainlist');cam.sol.slice(0,4).forEach(e=>ul.append(el('li',null,`${fds(e.dataHoraInicio)} · ${curto((e.descricao||'').split(/\r?\n/)[0].replace(/^Homenagem (ao|à|aos|às|a) /i,''),60)}`)));a.append(ul);
+    if(cam.sol.length>4)a.append(el('p','muted',`e mais ${cam.sol.length-4} na Câmara`));cards.push(a)}
+  if(cards.length){$('pautaBox').replaceChildren(...cards);$('pautaSub').textContent=`Agenda oficial consultada agora, ${fd(hoje)}.`}
+
+  // Cartão "Próxima votação" do topo
+  const cand=[cam,sen].filter(o=>o&&o.data&&o.st!=='ult').sort((a,b)=>(a.st==='agora'?0:1)-(b.st==='agora'?0:1)||a.data.localeCompare(b.data));
+  window.PROX_LIVE=true;const px=cand[0];
+  if(px){const [,m,d]=px.data.split('-');$('proxDia').textContent=+d;$('proxMes').textContent=MES[m-1];
+    $('proxTag').textContent=NOME[px.casa];$('proxTile').replaceChildren(ic(px.casa==='C'?'_camara':'_senado'));
+    const dias=Math.round((Date.parse(px.data)-Date.parse(hoje))/864e5);
+    $('emDias').textContent=px.st==='agora'?'acontecendo agora':dias===0?`hoje, ${px.hora}`:dias===1?`amanhã, ${px.hora}`:`em ${dias} dias`;
+    const n=(px.itens||[]).length;$('proxTxt').textContent=n?`${px.itens[0].idn}${n>1?` e mais ${n-1} ${n-1===1?'item':'itens'}`:''} na pauta`:'Pauta ainda não divulgada'}
+  else{$('proxDia').textContent='–';$('proxMes').textContent='';$('emDias').textContent='';$('proxTxt').textContent='Nenhuma sessão de votação marcada ainda'}
+}catch(e){console.warn('pauta ao vivo',e)}})();
 </script>
 
 </body></html>
