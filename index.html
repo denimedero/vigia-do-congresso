@@ -279,6 +279,35 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 .h-o,.l-o,.card.dark .h-o,.card.dark .l-o{fill:var(--voto-o);background:var(--voto-o)}
 .rbar i.nao{background:repeating-linear-gradient(135deg,var(--nao) 0 5px,color-mix(in srgb,var(--nao) 55%,transparent) 5px 8px)}
 .legend i.l-o{width:5px;height:5px;margin:0 6px 1px 2px}
+/* Faixa "ao vivo" no rodapé */
+.ticker{position:fixed;left:0;right:0;bottom:0;z-index:55;display:flex;align-items:stretch;height:42px;background:var(--ink);color:var(--card);font-size:.86rem;box-shadow:0 -6px 24px rgba(0,0,0,.12)}
+.ticker[hidden]{display:none}
+.tk-lab{flex:none;display:flex;align-items:center;gap:8px;padding:0 16px;font:600 .72rem var(--font);letter-spacing:.1em;text-transform:uppercase;background:var(--sim);color:#06281c}
+.tk-lab i{width:8px;height:8px;border-radius:50%;background:#06281c;animation:tkpulse 1.6s ease-in-out infinite}
+@keyframes tkpulse{50%{opacity:.25}}
+.tk-view{flex:1;overflow:hidden;position:relative;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.tk-track{display:flex;width:max-content;height:100%;align-items:center;animation:tkmove var(--tkdur,90s) linear infinite}
+.ticker:hover .tk-track,.ticker:focus-within .tk-track{animation-play-state:paused}
+.tk-track button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:0 14px;height:42px;white-space:nowrap}
+.tk-track button:hover b,.tk-track button:focus-visible b{text-decoration:underline}
+.tk-track button:focus-visible{outline:2px solid var(--sim);outline-offset:-4px;border-radius:8px}
+.tk-track b{font-weight:600}
+.tk-track .k{font:600 .68rem var(--font);letter-spacing:.08em;text-transform:uppercase;opacity:.65}
+.tk-track .sep{opacity:.35;padding:0 2px}
+.tk-track .ok{color:var(--sim)}.tk-track .no{color:#ff8a57}
+@keyframes tkmove{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tk-track{animation:none}.tk-view{overflow-x:auto;mask-image:none}}
+body.has-ticker{padding-bottom:42px}
+@media (max-width:900px){body.has-ticker .fnav{bottom:56px}.tk-lab{padding:0 10px}.tk-lab span{display:none}}
+.tkdlg{border:0;border-radius:var(--r);padding:20px 22px;max-width:min(560px,92vw);background:var(--card-2);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.tkdlg::backdrop{background:rgba(0,0,0,.45)}
+.tkdlg .h{font-size:1.25rem;font-weight:400;margin:6px 0 8px;line-height:1.3}
+.tkdlg p{margin:0 0 10px}
+.tkdlg .x{position:absolute;top:12px;right:12px}
+.pauta-more{margin-top:6px}
+.pauta-more summary{cursor:pointer;font-size:.85rem;color:var(--muted);list-style:none}
+.pauta-more summary::-webkit-details-marker{display:none}
+.pauta-more[open] summary{margin-bottom:8px}
 </style></head><body>
 <div class="app">
 <aside class="side" id="side" aria-label="Menu e filtros">
@@ -660,7 +689,7 @@ function render(){filters();kpis();
   fill($('votes'),votes,voteCard,'Nenhuma votação com esses filtros.');
   fill($('props'),props,propCard,'Nenhuma proposta com esses filtros.')}
 (()=>{try{$('hoje').textContent=new Date().toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'numeric',month:'long',year:'numeric'});$('hoje').dateTime=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'})}catch(e){}})();
-function setStatus(live){$('hojeDados').classList.toggle('live',live);$('hojeDadosTxt').textContent=live?'Dados atualizados agora':`Dados atualizados em ${fd(SNAP_DATE)}`;$('status').classList.toggle('live',live);$('statusTxt').textContent=live?'Atualizado agora':`Dados de ${fd(SNAP_DATE)}`;$('heroUpd').textContent=live?'ao vivo':`dados de ${fds(SNAP_DATE)}`}
+function setStatus(live){if(live){window.VOTES_LIVE=true;if(typeof buildTicker==='function')buildTicker()}$('hojeDados').classList.toggle('live',live);$('hojeDadosTxt').textContent=live?'Dados atualizados agora':`Dados atualizados em ${fd(SNAP_DATE)}`;$('status').classList.toggle('live',live);$('statusTxt').textContent=live?'Atualizado agora':`Dados de ${fd(SNAP_DATE)}`;$('heroUpd').textContent=live?'ao vivo':`dados de ${fds(SNAP_DATE)}`}
 
 // Menu lateral no celular
 const side=$('side');function closeSide(){side.classList.remove('open')}
@@ -807,6 +836,7 @@ renderQuiz();
     return o})();
 
   if(!cam&&!sen)return;
+  window.PAUTA={cam,sen};if(typeof buildTicker==='function')buildTicker();
 
   // Cartões da seção "Na pauta"
   const ROT={agora:'sessão acontecendo agora',prox:'próxima sessão',ult:'última sessão'};
@@ -817,15 +847,16 @@ renderQuiz();
     if(o.itens&&o.itens.length)lab.append(el('span',null,`${o.itens.length+o.req} ${o.itens.length+o.req===1?'item':'itens'}`));a.append(lab);
     if(!o.data){a.append(el('p','muted','Nenhuma sessão de votação marcada nas próximas semanas.'));return a}
     if(!o.itens||!o.itens.length){a.append(el('p','muted',o.falhou?'Não conseguimos carregar a pauta agora. Veja a pauta completa no site oficial.':o.st==='ult'?'A próxima sessão de votação ainda não foi marcada.':'A pauta desta sessão ainda não foi divulgada.'));}
-    else{const ul=el('ul','plist');const max=cls==='wide'?7:5;
-      o.itens.slice(0,max).forEach(x=>{const li=el('li');li.append(ic('_doc'));const sp_=el('span');const b=el(x.url?'a':'b',null,x.idn);if(x.url){b.href=x.url;b.target='_blank';b.rel='noopener';b.style.fontWeight=500;b.style.color='inherit';b.style.textDecoration='none'}sp_.append(b,document.createTextNode(x.e?' · '+curto(x.e,cls==='wide'?140:90):''));li.append(sp_);ul.append(li)});
-      const resto=o.itens.length-max;if(resto>0){const li=el('li');li.append(ic('_doc'));li.append(el('span',null,`+${resto} ${resto===1?'outro item':'outros itens'}`));ul.append(li)}
-      if(o.req){const li=el('li');li.append(ic('_doc'));li.append(el('span',null,`+${o.req} ${o.req===1?'pedido':'pedidos'} de urgência`));ul.append(li)}
-      a.append(ul)}
+    else{const ul=el('ul','plist');const max=3;
+      const item=x=>{const li=el('li');li.append(ic('_doc'));const sp_=el('span');const b=el(x.url?'a':'b',null,x.idn);if(x.url){b.href=x.url;b.target='_blank';b.rel='noopener';b.style.fontWeight=500;b.style.color='inherit';b.style.textDecoration='none'}sp_.append(b,document.createTextNode(x.e?' · '+curto(x.e,70):''));li.append(sp_);return li};
+      o.itens.slice(0,max).forEach(x=>ul.append(item(x)));a.append(ul);
+      const resto=o.itens.slice(max);
+      if(resto.length||o.req){const d=el('details','pauta-more');const n=resto.length;d.append(el('summary',null,[n?`+ ${n} ${n===1?'outro item':'outros itens'}`:'',o.req?`${o.req} ${o.req===1?'pedido':'pedidos'} de urgência`:''].filter(Boolean).join(' e ')+' ›'));
+        const u2=el('ul','plist');resto.forEach(x=>u2.append(item(x)));d.append(u2);a.append(d)}}
     if(o.st==='ult'&&o.itens&&o.itens.length)a.append(el('p','muted',`Pauta da última sessão, de ${fd(o.data)}. A próxima ainda não foi marcada.`));
     const f=el('div','foot');f.append(el('span'));const ac=el('div','acts');ac.append(link('Pauta completa ↗',o.url,'pri'));f.append(ac);a.append(f);return a};
   const cards=[];
-  const tem=o=>!!(o&&o.itens&&o.itens.length),camW=tem(cam),senW=!camW&&tem(sen);
+  const camW=false,senW=false;
   if(cam&&cam.ok)cards.push(card(cam,camW?'wide':''));
   if(sen&&sen.ok)cards.push(card(sen,senW?'wide':''));
   if(cam&&cam.sol&&cam.sol.length){const a=el('article','card');const ch=el('div','chead');const t=el('div','tile');t.append(ic('Homenagens e símbolos'));ch.append(t,el('span','tag','Sem votação'));a.append(ch,el('p','h','Sessões solenes'));
@@ -843,6 +874,49 @@ renderQuiz();
     const n=(px.itens||[]).length;$('proxTxt').textContent=n?`${px.itens[0].idn}${n>1?` e mais ${n-1} ${n-1===1?'item':'itens'}`:''} na pauta`:px.falhou?'Veja a pauta no site oficial':'Pauta ainda não divulgada'}
   else{$('proxDia').textContent='–';$('proxMes').textContent='';$('emDias').textContent='';$('proxTxt').textContent='Nenhuma sessão de votação marcada ainda'}
 }catch(e){console.warn('pauta ao vivo',e)}})();
+</script>
+<div class="ticker" id="ticker" role="region" aria-label="O que está acontecendo agora no Congresso" hidden>
+  <div class="tk-lab"><i></i><span>Agora</span></div>
+  <div class="tk-view"><div class="tk-track" id="tkTrack"></div></div>
+</div>
+<dialog class="tkdlg" id="tkDlg"><button class="iconbtn x" type="button" id="tkClose" aria-label="Fechar">✕</button><div id="tkBody"></div></dialog>
+<script>
+/* Faixa "ao vivo": junta a pauta de hoje/próxima sessão e as votações mais recentes.
+   Toque em um item para ver os detalhes. */
+function buildTicker(){try{
+  const P=window.PAUTA;if(!P)return;
+  const cap=t=>{t=(t||'').replace(/\s+/g,' ').trim();return t.charAt(0).toUpperCase()+t.slice(1)};
+  const curto=(t,n)=>{t=cap(t);return t.length>n?t.slice(0,n).replace(/\s+\S*$/,'')+'…':t};
+  const items=[];
+  const ROT={agora:'Sessão acontecendo agora',prox:'Próxima sessão',ult:'Última sessão'};
+  for(const o of [P.cam,P.sen]){if(!o||!o.data)continue;const nome=NOME[o.casa];
+    const quando=o.st==='agora'?`desde ${o.hora}`:`${fds(o.data)}${o.hora?', '+o.hora:''}`;
+    if(o.st==='ult')continue;
+    items.push({k:nome,b:`${ROT[o.st]}`,t:quando+(o.itens&&o.itens.length?` · ${o.itens.length} ${o.itens.length===1?'item':'itens'} na pauta`:''),go:'#pauta'});
+    (o.itens||[]).slice(0,6).forEach(x=>items.push({k:nome+' · pauta',b:x.idn,t:curto(x.e,90),d:{tag:`${nome} · ${ROT[o.st].toLowerCase()}`,idn:x.idn,txt:cap(x.e),url:x.url,ofc:true}}))}
+  if(window.VOTES_LIVE&&typeof votes!=='undefined'){const lim=new Date(Date.now()-4*864e5).toISOString().slice(0,10);
+    votes.filter(v=>(v.d||'')>=lim&&v.res).slice(0,8).forEach(v=>items.push({k:NOME[v.casa]+' · votou',cls:v.res==='A'?'ok':'no',r:v.res==='A'?'✓ Aprovado':'✕ Rejeitado',b:v.idn,t:curto(v.h||v.e,90),
+      d:{tag:`${NOME[v.casa]} · votação de ${fds(v.d)}`,idn:v.idn,res:v.res,txt:v.h||v.e,r:v.r,placar:v.sim!=null?`${v.sim} Sim × ${v.nao} Não`:'',url:fonte(v),op:opinar(v)}}))}
+  if(!items.length)return;
+  const tr=$('tkTrack');const mk=(hide)=>{const f=document.createDocumentFragment();items.forEach(it=>{const b=document.createElement('button');b.type='button';if(hide){b.tabIndex=-1;b.setAttribute('aria-hidden','true')}
+    b.append(el('span','k',it.k));if(it.r)b.append(el('span',it.cls,it.r));b.append(el('b',null,it.b));if(it.t)b.append(el('span',null,it.t));
+    b.addEventListener('click',()=>it.go?document.querySelector(it.go).scrollIntoView({behavior:'smooth'}):abrir(it.d));f.append(b,el('span','sep','•'))});return f};
+  tr.replaceChildren(mk(false),mk(true));
+  const len=items.reduce((n,i)=>n+(i.k+i.b+(i.t||'')).length,0);tr.style.setProperty('--tkdur',Math.max(40,Math.round(len/6))+'s');
+  $('ticker').hidden=false;document.body.classList.add('has-ticker');
+}catch(e){console.warn('faixa',e)}}
+function abrir(d){const b=$('tkBody');b.replaceChildren();
+  b.append(el('div','lab',d.tag));
+  const h=el('p','h');h.append(el('b',null,d.idn));b.append(h);
+  if(d.res)b.append(el('p',null,(d.res==='A'?'✓ Aprovado':'✕ Rejeitado')+(d.placar?' · '+d.placar:'')));
+  if(d.txt)b.append(el('p',d.ofc?'muted':null,(d.ofc?'Texto oficial: ':'')+d.txt));
+  if(d.r&&d.r!==d.txt)b.append(el('p','muted',d.r));
+  const ac=el('div','acts');if(d.op)ac.append(link('Opinar ↗',d.op));if(d.url)ac.append(link('Fonte ↗',d.url,'pri'));
+  const pa=el('a','btn','Ver no painel');pa.href=d.res?'#votacoes':'#pauta';pa.addEventListener('click',()=>$('tkDlg').close());ac.prepend(pa);b.append(ac);
+  $('tkDlg').showModal()}
+$('tkClose').addEventListener('click',()=>$('tkDlg').close());
+$('tkDlg').addEventListener('click',e=>{if(e.target===$('tkDlg'))$('tkDlg').close()});
+buildTicker();
 </script>
 
 </body></html>
