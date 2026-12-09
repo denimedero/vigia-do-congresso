@@ -308,6 +308,9 @@ body.has-ticker{padding-bottom:42px}
 .pauta-more summary{cursor:pointer;font-size:.85rem;color:var(--muted);list-style:none}
 .pauta-more summary::-webkit-details-marker{display:none}
 .pauta-more[open] summary{margin-bottom:8px}
+/* Sem caixa externa na área principal: só os cartões têm fundo (pedido de Deni, 9 dez) */
+.main{background:transparent;border-radius:0;padding-left:0;padding-right:0}
+@media (max-width:900px){.main{padding-left:2px;padding-right:2px}}
 </style></head><body>
 <div class="app">
 <aside class="side" id="side" aria-label="Menu e filtros">
