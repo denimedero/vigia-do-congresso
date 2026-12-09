@@ -785,7 +785,7 @@ renderQuiz();
     const e=del.find(e=>estado(e.situacao,e.dataHoraInicio.slice(0,10))!=='ult')||del[del.length-1];
     const o={casa:'C',sol,ok:true};if(!e)return o;
     Object.assign(o,{data:e.dataHoraInicio.slice(0,10),hora:hh(e.dataHoraInicio.slice(11,16)),st:estado(e.situacao,e.dataHoraInicio.slice(0,10)),url:`https://www.camara.leg.br/evento-legislativo/${e.id}`});
-    const p=await J(`${CA}/eventos/${e.id}/pauta`);const it=(p&&p.dados)||[];const seen=new Set();o.req=0;o.itens=[];
+    const p=await J(`${CA}/eventos/${e.id}/pauta`);o.falhou=!p;const it=(p&&p.dados)||[];const seen=new Set();o.req=0;o.itens=[];
     for(const x of it){const a=x.proposicao_||{},r=x.proposicaoRelacionada_||{};
       if(a.siglaTipo==='REQ'){o.req++;continue}
       const b=SIG.test(a.siglaTipo||'')?a:(r.siglaTipo?r:a);const idn=b.siglaTipo?`${b.siglaTipo} ${+b.numero}/${b.ano}`:(x.titulo||'');
@@ -816,30 +816,31 @@ renderQuiz();
     const lab=el('div','lab');const l=el('span','c '+o.casa,`${nome} · ${o.data?ROT[o.st]:'sem sessão marcada'}`);lab.append(l);
     if(o.itens&&o.itens.length)lab.append(el('span',null,`${o.itens.length+o.req} ${o.itens.length+o.req===1?'item':'itens'}`));a.append(lab);
     if(!o.data){a.append(el('p','muted','Nenhuma sessão de votação marcada nas próximas semanas.'));return a}
-    if(!o.itens||!o.itens.length){a.append(el('p','muted',o.st==='ult'?'A próxima sessão de votação ainda não foi marcada.':'A pauta desta sessão ainda não foi divulgada.'));}
+    if(!o.itens||!o.itens.length){a.append(el('p','muted',o.falhou?'Não conseguimos carregar a pauta agora. Veja a pauta completa no site oficial.':o.st==='ult'?'A próxima sessão de votação ainda não foi marcada.':'A pauta desta sessão ainda não foi divulgada.'));}
     else{const ul=el('ul','plist');const max=cls==='wide'?7:5;
-      o.itens.slice(0,max).forEach(x=>{const li=el('li');li.append(ic('_doc'));const sp_=el('span');const b=el(x.url?'a':'b',null,x.idn);if(x.url){b.href=x.url;b.target='_blank';b.rel='noopener';b.style.fontWeight=500;b.style.color='inherit'}sp_.append(b,document.createTextNode(x.e?' · '+curto(x.e,cls==='wide'?140:90):''));li.append(sp_);ul.append(li)});
+      o.itens.slice(0,max).forEach(x=>{const li=el('li');li.append(ic('_doc'));const sp_=el('span');const b=el(x.url?'a':'b',null,x.idn);if(x.url){b.href=x.url;b.target='_blank';b.rel='noopener';b.style.fontWeight=500;b.style.color='inherit';b.style.textDecoration='none'}sp_.append(b,document.createTextNode(x.e?' · '+curto(x.e,cls==='wide'?140:90):''));li.append(sp_);ul.append(li)});
       const resto=o.itens.length-max;if(resto>0){const li=el('li');li.append(ic('_doc'));li.append(el('span',null,`+${resto} ${resto===1?'outro item':'outros itens'}`));ul.append(li)}
       if(o.req){const li=el('li');li.append(ic('_doc'));li.append(el('span',null,`+${o.req} ${o.req===1?'pedido':'pedidos'} de urgência`));ul.append(li)}
       a.append(ul)}
     if(o.st==='ult'&&o.itens&&o.itens.length)a.append(el('p','muted',`Pauta da última sessão, de ${fd(o.data)}. A próxima ainda não foi marcada.`));
     const f=el('div','foot');f.append(el('span'));const ac=el('div','acts');ac.append(link('Pauta completa ↗',o.url,'pri'));f.append(ac);a.append(f);return a};
   const cards=[];
-  if(cam&&cam.ok)cards.push(card(cam,'wide'));
-  if(sen&&sen.ok)cards.push(card(sen));
+  const tem=o=>!!(o&&o.itens&&o.itens.length),camW=tem(cam),senW=!camW&&tem(sen);
+  if(cam&&cam.ok)cards.push(card(cam,camW?'wide':''));
+  if(sen&&sen.ok)cards.push(card(sen,senW?'wide':''));
   if(cam&&cam.sol&&cam.sol.length){const a=el('article','card');const ch=el('div','chead');const t=el('div','tile');t.append(ic('Homenagens e símbolos'));ch.append(t,el('span','tag','Sem votação'));a.append(ch,el('p','h','Sessões solenes'));
     const ul=el('ul','plainlist');cam.sol.slice(0,4).forEach(e=>ul.append(el('li',null,`${fds(e.dataHoraInicio)} · ${curto((e.descricao||'').split(/\r?\n/)[0].replace(/^Homenagem (ao|à|aos|às|a) /i,''),60)}`)));a.append(ul);
     if(cam.sol.length>4)a.append(el('p','muted',`e mais ${cam.sol.length-4} na Câmara`));cards.push(a)}
   if(cards.length){$('pautaBox').replaceChildren(...cards);$('pautaSub').textContent=`Agenda oficial consultada agora, ${fd(hoje)}.`}
 
   // Cartão "Próxima votação" do topo
-  const cand=[cam,sen].filter(o=>o&&o.data&&o.st!=='ult').sort((a,b)=>(a.st==='agora'?0:1)-(b.st==='agora'?0:1)||a.data.localeCompare(b.data));
+  const cand=[cam,sen].filter(o=>o&&o.data&&o.st!=='ult').sort((a,b)=>(a.st==='agora'?0:1)-(b.st==='agora'?0:1)||a.data.localeCompare(b.data)||((b.itens||[]).length?1:0)-((a.itens||[]).length?1:0));
   window.PROX_LIVE=true;const px=cand[0];
   if(px){const [,m,d]=px.data.split('-');$('proxDia').textContent=+d;$('proxMes').textContent=MES[m-1];
     $('proxTag').textContent=NOME[px.casa];$('proxTile').replaceChildren(ic(px.casa==='C'?'_camara':'_senado'));
     const dias=Math.round((Date.parse(px.data)-Date.parse(hoje))/864e5);
     $('emDias').textContent=px.st==='agora'?'acontecendo agora':dias===0?`hoje, ${px.hora}`:dias===1?`amanhã, ${px.hora}`:`em ${dias} dias`;
-    const n=(px.itens||[]).length;$('proxTxt').textContent=n?`${px.itens[0].idn}${n>1?` e mais ${n-1} ${n-1===1?'item':'itens'}`:''} na pauta`:'Pauta ainda não divulgada'}
+    const n=(px.itens||[]).length;$('proxTxt').textContent=n?`${px.itens[0].idn}${n>1?` e mais ${n-1} ${n-1===1?'item':'itens'}`:''} na pauta`:px.falhou?'Veja a pauta no site oficial':'Pauta ainda não divulgada'}
   else{$('proxDia').textContent='–';$('proxMes').textContent='';$('emDias').textContent='';$('proxTxt').textContent='Nenhuma sessão de votação marcada ainda'}
 }catch(e){console.warn('pauta ao vivo',e)}})();
 </script>
