@@ -894,7 +894,7 @@ function buildTicker(){try{
     if(o.st==='ult')continue;
     items.push({k:nome,b:`${ROT[o.st]}`,t:quando+(o.itens&&o.itens.length?` · ${o.itens.length} ${o.itens.length===1?'item':'itens'} na pauta`:''),go:'#pauta'});
     (o.itens||[]).slice(0,6).forEach(x=>items.push({k:nome+' · pauta',b:x.idn,t:curto(x.e,90),d:{tag:`${nome} · ${ROT[o.st].toLowerCase()}`,idn:x.idn,txt:cap(x.e),url:x.url,ofc:true}}))}
-  if(window.VOTES_LIVE&&typeof votes!=='undefined'){const lim=new Date(Date.now()-4*864e5).toISOString().slice(0,10);
+  if(window.VOTES_LIVE&&typeof votes!=='undefined'){const lim=new Date(Date.now()-10*864e5).toISOString().slice(0,10);
     votes.filter(v=>(v.d||'')>=lim&&v.res).slice(0,8).forEach(v=>items.push({k:NOME[v.casa]+' · votou',cls:v.res==='A'?'ok':'no',r:v.res==='A'?'✓ Aprovado':'✕ Rejeitado',b:v.idn,t:curto(v.h||v.e,90),
       d:{tag:`${NOME[v.casa]} · votação de ${fds(v.d)}`,idn:v.idn,res:v.res,txt:v.h||v.e,r:v.r,placar:v.sim!=null?`${v.sim} Sim × ${v.nao} Não`:'',url:fonte(v),op:opinar(v)}}))}
   if(!items.length)return;
