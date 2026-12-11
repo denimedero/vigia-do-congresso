@@ -310,7 +310,11 @@ body.has-ticker{padding-bottom:42px}
 .pauta-more[open] summary{margin-bottom:8px}
 /* Sem caixa externa na área principal: só os cartões têm fundo (pedido de Deni, 9 dez) */
 .main{background:transparent;border-radius:0;padding-left:20px;padding-right:20px}
-@media (max-width:900px){.main{padding-left:8px;padding-right:8px}}
+@media (max-width:900px){.main{padding-left:8px;padding-right:8px}.mbar{margin-left:-8px;margin-right:-8px}}
+/* Trava o balanço lateral no celular (nada pode passar da largura da tela) */
+html,body{overflow-x:clip;max-width:100%}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
+body{overscroll-behavior-x:none}
 </style></head><body>
 <div class="app">
 <aside class="side" id="side" aria-label="Menu e filtros">
