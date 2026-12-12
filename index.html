@@ -315,6 +315,26 @@ body.has-ticker{padding-bottom:42px}
 html,body{overflow-x:clip;max-width:100%}
 @supports not (overflow:clip){html,body{overflow-x:hidden}}
 body{overscroll-behavior-x:none}
+/* Destaques de parlamentares */
+.bento.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:640px){.bento.duo{grid-template-columns:minmax(0,1fr)}}
+.pess{display:flex;gap:14px;align-items:center;min-width:0}
+.foto{width:76px;height:76px;border-radius:16px;object-fit:cover;object-position:50% 20%;background:var(--page);flex:none;display:grid;place-items:center;font:400 1.4rem var(--font);color:var(--muted);overflow:hidden}
+.card.dark .foto{background:var(--dark-2)}
+.pess .nm{margin:0;font:400 1.25rem/1.2 var(--font);letter-spacing:-.005em;overflow-wrap:anywhere}
+.pess .pt{margin:3px 0 0;font-size:.82rem;color:var(--muted)}
+.card.dark .pess .pt{color:var(--dark-muted)}
+.dq-prop{margin:0;font-size:.95rem;line-height:1.4}
+.dq-prop b{font-weight:500}
+.dq-num{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dq-num .big{margin:0;font-size:clamp(2.4rem,4.4vw,3.2rem)}
+.dq-num span{font-size:.85rem;color:var(--muted)}
+.card.dark .dq-num span{color:var(--dark-muted)}
+.mini{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
+.mini img,.mini .foto{width:30px;height:30px;border-radius:9px;font-size:.7rem}
+.dq-aviso{margin:0;font-size:.76rem;line-height:1.45;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+.card.dark .dq-aviso{color:var(--dark-muted);border-color:var(--dark-line)}
+.dq-load{min-height:150px;justify-content:center}
 </style></head><body>
 <div class="app">
 <aside class="side" id="side" aria-label="Menu e filtros">
@@ -331,6 +351,7 @@ body{overscroll-behavior-x:none}
   <button class="fnav-tog" id="fnavTog" type="button" aria-expanded="false" aria-controls="fnavList"><span id="fnavCur">Visão geral</span><span class="car" aria-hidden="true">▾</span></button>
   <div class="fnav-list" id="fnavList">
     <a href="#topo" data-s="topo"><span data-i="_home"></span>Visão geral</a>
+    <a href="#destaques" data-s="destaques"><span data-i="_star"></span>Destaques</a>
     <a href="#pauta" data-s="pauta"><span data-i="_cal"></span>Na pauta</a>
     <a href="#votacoes" data-s="votacoes"><span data-i="_vote"></span>Votações</a>
     <a href="#propostas" data-s="propostas"><span data-i="_prop"></span>Propostas novas</a>
@@ -361,6 +382,9 @@ body{overscroll-behavior-x:none}
       <div class="foot"><a class="btn pri" href="#termometro">Dar minha opinião</a></div>
     </article>
   </div>
+
+  <div class="sec" id="destaques"><h2>Destaques</h2><p>Escolhidos por regra fixa, a partir dos dados oficiais da Câmara e do Senado. Ninguém escolhe a dedo.</p></div>
+  <div class="bento duo" id="dqBox"><article class="card dq-load"><p class="muted">Carregando destaques da Câmara e do Senado…</p></article></div>
 
   <div class="sec" id="pauta"><h2>Na pauta</h2><p id="pautaSub">Agenda oficial consultada em 20 nov 2026.</p></div>
   <div class="bento" id="pautaBox">
@@ -608,6 +632,8 @@ const ICO={
 "_vote":'<path d="M4 14h16v6H4z"/><path d="M8 14V5h8v9M10 9l1.5 1.5L14 8"/>',
 "_prop":'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/>',
 "_home":'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+"_star":'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+"_aus":'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9.5 13.5l5 5M14.5 13.5l-5 5"/>',
 "_filter":'<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
 "_x":'<path d="M6 6l12 12M18 6L6 18"/>',
 "_book":'<path d="M4 4h6a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v15h-7"/>'};
@@ -881,6 +907,108 @@ renderQuiz();
     const n=(px.itens||[]).length;$('proxTxt').textContent=n?`${px.itens[0].idn}${n>1?` e mais ${n-1} ${n-1===1?'item':'itens'}`:''} na pauta`:px.falhou?'Veja a pauta no site oficial':'Pauta ainda não divulgada'}
   else{$('proxDia').textContent='–';$('proxMes').textContent='';$('emDias').textContent='';$('proxTxt').textContent='Nenhuma sessão de votação marcada ainda'}
 }catch(e){console.warn('pauta ao vivo',e)}})();
+
+/* Destaques de parlamentares, escolhidos por regra fixa a partir dos dados oficiais.
+   Positivo: autor(a) de proposta aprovada no plenário nos últimos 7 dias (se não houver, 30 dias).
+   Ausências: quem mais deixou de votar nas votações nominais do plenário nos últimos 30 dias. */
+(async()=>{const box=$('dqBox');try{
+  const CA='https://dadosabertos.camara.leg.br/api/v2',SE='https://legis.senado.leg.br/dadosabertos';
+  const J=async u=>{for(let k=0;k<3;k++){try{const c=new AbortController();const t=setTimeout(()=>c.abort(),20000);const r=await fetch(u,{headers:{Accept:'application/json'},signal:c.signal});clearTimeout(t);if(r.ok)return await r.json()}catch(e){}await new Promise(r=>setTimeout(r,700*(k+1)))}return null};
+  const pool=async(a,n,fn)=>{const out=[];let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<a.length){const k=i++;try{out[k]=await fn(a[k])}catch(e){out[k]=null}}}));return out};
+  const sp=n=>{const d=new Date(Date.now()+n*864e5);try{return d.toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'})}catch(e){return d.toISOString().slice(0,10)}};
+  const hoje=sp(0),d7=sp(-7),d30=sp(-30);
+  const TIPOS=/^(PL|PLP|PEC|PDL|PLN|PRC)$/;
+  const cap=t=>{t=(t||'').replace(/\s+/g,' ').trim();return t.charAt(0).toUpperCase()+t.slice(1)};
+  const curto=(t,n)=>{t=cap(t);return t.length>n?t.slice(0,n).replace(/\s+\S*$/,'')+'…':t};
+  const nomeP=n=>(n||'').toLowerCase().replace(/(^|[\s-])(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Da|De|Do|Das|Dos|E)\b/g,w=>w.toLowerCase());
+  const resumo=(casa,pid,e)=>{const v=(votes||[]).concat(props||[]).find(o=>o.casa===casa&&String(o.pid||o.id)===String(pid));return v&&v.h&&v.h!==v.e?v.h:curto(e,150)};
+
+  // ---------- Câmara ----------
+  const cam=await (async()=>{
+    const deps=await J(`${CA}/deputados?itens=1000&ordem=ASC&ordenarPor=nome`);
+    if(!deps||!deps.dados)return null;
+    const D=new Map(deps.dados.map(d=>[d.id,d]));
+    const ini=d30.slice(0,4)===hoje.slice(0,4)?d30:hoje.slice(0,4)+'-01-01';/* a API da Câmara pede datas do mesmo ano */
+    let vs=[];for(let pg=1;pg<=8;pg++){const j=await J(`${CA}/votacoes?idOrgao=180&dataInicio=${ini}&dataFim=${hoje}&itens=200&pagina=${pg}&ordem=DESC&ordenarPor=dataHoraRegistro`);if(!j||!j.dados)break;vs=vs.concat(j.dados);if(j.dados.length<200)break}
+    if(!vs.length)return null;
+    const o={casa:'C'};
+    // Ausências: votações nominais (as que têm placar "Sim: N")
+    const nom=vs.filter(v=>/Sim:\s*\d+/.test(v.descricao||''));
+    const listas=(await pool(nom,4,async v=>{const j=await J(`${CA}/votacoes/${v.id}/votos`);return j&&j.dados&&j.dados.length>50?{v,ids:new Set(j.dados.map(x=>x.deputado_&&x.deputado_.id))}:null})).filter(Boolean)
+      .sort((a,b)=>(a.v.dataHoraRegistro||a.v.data).localeCompare(b.v.dataHoraRegistro||b.v.data));
+    if(listas.length>=3){
+      // conta a partir da 1ª votação em que o(a) deputado(a) aparece (evita contar contra quem assumiu o mandato no meio do período)
+      const rank=[];for(const d of D.values()){const i0=listas.findIndex(l=>l.ids.has(d.id));const tot=i0<0?listas.length:listas.length-i0;
+        const falt=i0<0?listas.length:listas.slice(i0).filter(l=>!l.ids.has(d.id)).length;rank.push({d,falt,tot})}
+      rank.sort((a,b)=>b.falt-a.falt||b.falt/b.tot-a.falt/a.tot||a.d.nome.localeCompare(b.d.nome));
+      const top=rank[0];if(top&&top.falt>0){const emp=rank.filter(r=>r.falt===top.falt&&r!==top);
+        o.aus={nome:top.d.nome,pt:`${top.d.siglaPartido}/${top.d.siglaUf}`,foto:top.d.urlFoto,url:`https://www.camara.leg.br/deputados/${top.d.id}`,falt:top.falt,tot:top.tot,
+          media:rank.reduce((s,r)=>s+r.falt,0)/rank.length,emp:emp.map(r=>r.d.nome),n:listas.length,desde:listas[0].v.data}}}
+    // Autor(a) da semana: "Redação Final" aprovada = proposta aprovada no plenário
+    const ap=vs.filter(v=>v.aprovacao===1&&/reda[çc][ãa]o final/i.test(v.descricao||''));
+    const seen=new Set();const cand=[];for(const v of ap){const pid=String(v.id).split('-')[0];if(!seen.has(pid)){seen.add(pid);cand.push({v,pid})}}
+    const info=(await pool(cand.slice(0,12),3,async c=>{const [p,a]=await Promise.all([J(`${CA}/proposicoes/${c.pid}`),J(`${CA}/proposicoes/${c.pid}/autores`)]);
+      const pd=p&&p.dados;if(!pd||!TIPOS.test(pd.siglaTipo||''))return null;
+      const au=((a&&a.dados)||[]).slice().sort((x,y)=>(x.ordemAssinatura||99)-(y.ordemAssinatura||99))[0];if(!au||!/Deputad/i.test(au.tipo||''))return null;
+      const id=+String(au.uri||'').split('/').pop();const d=D.get(id);const outros=Math.max(0,((a&&a.dados)||[]).length-1);
+      return {data:c.v.data,pid:c.pid,idn:`${pd.siglaTipo} ${pd.numero}/${pd.ano}`,e:pd.ementa||'',nome:d?d.nome:au.nome,pt:d?`${d.siglaPartido}/${d.siglaUf}`:'',foto:d?d.urlFoto:`https://www.camara.leg.br/internet/deputado/bandep/${id}.jpg`,url:`https://www.camara.leg.br/deputados/${id}`,outros,aid:id}})).filter(Boolean);
+    const sem=info.filter(x=>x.data>=d7),lista=sem.length?sem:info;
+    if(lista.length){o.pos=Object.assign({},lista[0],{janela:sem.length?7:30});const vis=new Set([lista[0].aid]);o.pos.mais=lista.slice(1).filter(x=>!vis.has(x.aid)&&vis.add(x.aid))}
+    return o})().catch(e=>{console.warn('destaques câmara',e);return null});
+
+  // ---------- Senado ----------
+  const sen=await (async()=>{
+    const vs=await J(`${SE}/votacao?dataInicio=${d30}&dataFim=${hoje}`);if(!Array.isArray(vs)||!vs.length)return null;
+    const o={casa:'S'};const foto=c=>`https://www.senado.leg.br/senadores/img/fotos-oficiais/senador${c}.jpg`;
+    // Ausências: "NCom" = não compareceu (licenças, missões e atividade parlamentar não contam)
+    const comVotos=vs.filter(v=>(v.votos||[]).length>40);
+    if(comVotos.length>=3){const R=new Map();comVotos.forEach(v=>v.votos.forEach(x=>{const r=R.get(x.codigoParlamentar)||{c:x.codigoParlamentar,nome:x.nomeParlamentar,pt:`${x.siglaPartidoParlamentar}/${x.siglaUFParlamentar}`,falt:0,tot:0};
+      r.tot++;if(x.siglaVotoParlamentar==='NCom')r.falt++;R.set(x.codigoParlamentar,r)}));
+      const rank=[...R.values()].sort((a,b)=>b.falt-a.falt||b.falt/b.tot-a.falt/a.tot||a.nome.localeCompare(b.nome));const top=rank[0];
+      if(top&&top.falt>0)o.aus={nome:top.nome,pt:top.pt,foto:foto(top.c),url:`https://www25.senado.leg.br/web/senadores/senador/-/perfil/${top.c}`,falt:top.falt,tot:top.tot,
+        media:rank.reduce((s,r)=>s+r.falt,0)/rank.length,emp:rank.filter(r=>r.falt===top.falt&&r!==top).map(r=>r.nome),n:comVotos.length,desde:comVotos.map(v=>v.dataSessao).sort()[0]}}
+    // Autor(a) da semana: proposta aprovada em votação nominal no plenário (sem requerimentos, destaques e emendas)
+    const ap=vs.filter(v=>v.resultadoVotacao==='A'&&TIPOS.test(v.sigla||'')&&!/requerimento|calend[áa]rio|destaque|emenda|recurso/i.test(v.descricaoVotacao||''))
+      .sort((a,b)=>(b.dataSessao||'').localeCompare(a.dataSessao||''));
+    const seen=new Set();const cand=ap.filter(v=>!seen.has(v.idProcesso)&&seen.add(v.idProcesso)).slice(0,10);
+    const info=(await pool(cand,3,async v=>{const p=await J(`${SE}/processo/${v.idProcesso}`);const a=p&&(p.autoriaIniciativa||[]).slice().sort((x,y)=>(x.ordem||99)-(y.ordem||99))[0];
+      if(!a||a.siglaTipo!=='SENADOR'||!a.codigoParlamentar)return null;
+      return {data:(v.dataSessao||'').slice(0,10),pid:v.codigoMateria,idn:v.identificacao,e:v.ementa||'',nome:a.autor,pt:`${a.siglaPartido||''}${a.siglaUf?'/'+a.siglaUf:''}`,foto:foto(a.codigoParlamentar),url:`https://www25.senado.leg.br/web/senadores/senador/-/perfil/${a.codigoParlamentar}`,outros:(p.autoriaIniciativa||[]).length-1,aid:a.codigoParlamentar}})).filter(Boolean);
+    if(info.length&&!info[0].pt.includes('/')){/* UF vem da lista de votos */const v=vs.flatMap(v=>v.votos||[]).find(x=>x.codigoParlamentar===info[0].aid);if(v)info[0].pt=`${v.siglaPartidoParlamentar}/${v.siglaUFParlamentar}`}
+    const sem=info.filter(x=>x.data>=d7),lista=sem.length?sem:info;
+    if(lista.length){o.pos=Object.assign({},lista[0],{janela:sem.length?7:30});const vis=new Set([lista[0].aid]);o.pos.mais=lista.slice(1).filter(x=>!vis.has(x.aid)&&vis.add(x.aid))}
+    return o})().catch(e=>{console.warn('destaques senado',e);return null});
+
+  // ---------- Cartões ----------
+  const img=(src,nome,cls)=>{const i=el('img',cls||'foto');i.src=src;i.alt=`Foto oficial de ${nome}`;i.loading='lazy';i.referrerPolicy='no-referrer';
+    i.onerror=()=>{const f=el('span',cls||'foto',(nome||'?').split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase());f.setAttribute('aria-hidden','true');i.replaceWith(f)};return i};
+  const pessoa=(x,casa)=>{const d=el('div','pess');const a=el('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.append(img(x.foto,x.nome));a.setAttribute('aria-label',`Perfil oficial de ${x.nome}`);
+    const t=el('div');t.append(el('p','nm',nomeP(x.nome)),el('p','pt',[x.pt,casa==='C'?'Deputado(a) federal':'Senador(a)'].filter(Boolean).join(' · ')));d.append(a,t);return d};
+  const head_=(casa,tag,icon,cls)=>{const h=el('div','chead');const t=el('div','tile');t.append(ic(icon));h.append(t,el('span','tag'+(cls?' '+cls:''),tag));return h};
+  const posCard=(o)=>{const casa=o.casa,x=o.pos,c=el('article','card dark');
+    c.append(head_(casa,x.janela===7?'Autor(a) da semana':'Autor(a) do mês','_star'));
+    const lab=el('div','lab');lab.append(el('span','c '+casa,NOME[casa]),el('span',null,`aprovada em ${fds(x.data)}`));c.append(lab,pessoa(x,casa));
+    const p=el('p','dq-prop');p.append(el('b',null,x.idn+' · '),document.createTextNode(resumo(casa,x.pid,x.e)));c.append(p);
+    if(x.outros>0)c.append(el('p','muted',`Assinada com mais ${x.outros} ${x.outros===1?'parlamentar':'parlamentares'}.`));
+    if(x.mais&&x.mais.length){const m=el('div','mini');m.append(el('span',null,`Também aprovaram propostas ${x.janela===7?'na semana':'no mês'}:`));x.mais.slice(0,6).forEach(y=>{const a=el('a');a.href=y.url;a.target='_blank';a.rel='noopener';a.title=`${nomeP(y.nome)} · ${y.idn}`;a.append(img(y.foto,y.nome));m.append(a)});c.append(m)}
+    c.append(el('p','dq-aviso',`Regra: autor(a) principal da proposta aprovada mais recentemente no plenário ${x.janela===7?'nos últimos 7 dias':'nos últimos 30 dias (não houve nos últimos 7)'}${casa==='S'?', em votação nominal':''}. Fonte: ${casa==='C'?'Dados Abertos da Câmara':'Dados Abertos do Senado'}.`));
+    const f=el('div','foot');f.append(el('span'));const ac=el('div','acts');ac.append(link('Perfil ↗',x.url),link('Proposta ↗',fonte({casa,pid:x.pid}),'pri'));f.append(ac);c.append(f);return c};
+  const ausCard=(o)=>{const casa=o.casa,x=o.aus,c=el('article','card');
+    c.append(head_(casa,'Mais ausências','_aus','R'));
+    const lab=el('div','lab');lab.append(el('span','c '+casa,NOME[casa]),el('span',null,`desde ${fds(x.desde)}`));c.append(lab,pessoa(x,casa));
+    const n=el('div','dq-num');n.append(el('div','big',String(x.falt)),el('span',null,`de ${x.tot} votações nominais sem registrar voto · média da Casa: ${x.media.toLocaleString('pt-BR',{maximumFractionDigits:1})}`));c.append(n);
+    if(x.emp.length)c.append(el('p','muted',`Empatado(a) com ${x.emp.length>3?x.emp.slice(0,3).map(nomeP).join(', ')+` e mais ${x.emp.length-3}`:x.emp.map(nomeP).join(', ').replace(/, ([^,]*)$/,' e $1')}.`));
+    c.append(el('p','dq-aviso',casa==='C'?`Regra: quem mais deixou de registrar voto nas ${x.n} votações nominais do plenário dos últimos 30 dias, contando a partir da primeira votação de que participou no período. Os dados abertos da Câmara não mostram justificativas, então a ausência pode ter motivo (missão oficial, licença médica, outra atividade do mandato). Fonte: Dados Abertos da Câmara.`
+      :`Regra: quem mais aparece como "não compareceu" nas ${x.n} votações nominais do plenário dos últimos 30 dias. Licenças, missões e atividade parlamentar registradas pelo Senado não contam como ausência. Pode haver justificativa ainda não registrada. Fonte: Dados Abertos do Senado.`));
+    const f=el('div','foot');f.append(el('span'));const ac=el('div','acts');ac.append(link('Perfil oficial ↗',x.url,'pri'));f.append(ac);c.append(f);return c};
+  const vazio=(casa,txt)=>{const c=el('article','card');c.append(head_(casa,NOME[casa],casa==='C'?'_camara':'_senado'));c.append(el('p','muted',txt));return c};
+
+  const cards=[];
+  for(const o of [cam,sen])if(o)cards.push(o.pos?posCard(o):vazio(o.casa,`Nenhuma proposta de autoria de ${o.casa==='C'?'deputado(a)':'senador(a)'} foi aprovada em votação ${o.casa==='S'?'nominal ':''}no plenário nos últimos 30 dias.`));
+  for(const o of [cam,sen])if(o)cards.push(o.aus?ausCard(o):vazio(o.casa,'Poucas votações nominais nos últimos 30 dias para calcular ausências.'));
+  if(!cards.length)throw new Error('sem dados');
+  box.replaceChildren(...cards);
+}catch(e){console.warn('destaques',e);box.replaceChildren(el('article','card',null));box.firstChild.append(el('p','muted','Não conseguimos carregar os destaques agora. Eles usam os dados abertos da Câmara e do Senado e aparecem quando o site está no ar.'))}})();
 </script>
 <div class="ticker" id="ticker" role="region" aria-label="O que está acontecendo agora no Congresso" hidden>
   <div class="tk-lab"><i></i><span>Agora</span></div>
