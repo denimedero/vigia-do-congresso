@@ -975,7 +975,7 @@ window.LIVE1=(async()=>{
   const cap=t=>{t=(t||'').replace(/\s+/g,' ').trim();return t.charAt(0).toUpperCase()+t.slice(1)};
   const curto=(t,n)=>{t=cap(t);return t.length>n?t.slice(0,n).replace(/\s+\S*$/,'')+'…':t};
   const nomeP=n=>(n||'').toLowerCase().replace(/(^|[\s-])(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Da|De|Do|Das|Dos|E)\b/g,w=>w.toLowerCase());
-  const resumo=(casa,pid,e,n)=>{const v=(votes||[]).concat(props||[]).find(o=>o.casa===casa&&String(o.pid||o.id)===String(pid));if(v&&v.h&&v.h!==v.e)return v.h;try{if(typeof enxuto==='function'){const x=enxuto(e);if(x)return x}}catch(_){}return curto(e,n||150)};
+  const resumo=(casa,pid,e,n)=>{try{if(typeof enxuto==='function'){const x=enxuto(e);if(x)return x}}catch(_){}const v=(props||[]).find(o=>o.casa===casa&&String(o.id)===String(pid));if(v&&v.h&&v.h!==v.e)return v.h;return curto(e,n||150)};
 
   // Estado: cada parte aparece assim que fica pronta (null = carregando, false = sem dados)
   const ST={C:{pos:null,aus:null},S:{pos:null,aus:null}};let redraw=()=>{};
