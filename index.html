@@ -1013,10 +1013,10 @@ renderQuiz();
   // ---------- Câmara ----------
   const camBase=(async()=>{
     const ini=d30.slice(0,4)===hoje.slice(0,4)?d30:hoje.slice(0,4)+'-01-01';/* a API da Câmara pede datas do mesmo ano */
-    const pg=n=>J(`${CA}/votacoes?idOrgao=180&dataInicio=${ini}&dataFim=${hoje}&itens=200&pagina=${n}&ordem=DESC&ordenarPor=dataHoraRegistro`);
+    const pg=n=>J(`${CA}/votacoes?idOrgao=180&dataInicio=${ini}&dataFim=${hoje}&itens=100&pagina=${n}&ordem=DESC&ordenarPor=dataHoraRegistro`);
     const [deps,p1]=await Promise.all([J(`${CA}/deputados?itens=1000&ordem=ASC&ordenarPor=nome`),pg(1)]);
     if(!deps||!deps.dados||!p1||!p1.dados)return null;
-    let vs=p1.dados;if(vs.length===200){const mais=await Promise.all([2,3,4,5].map(pg));for(const j of mais){if(!j||!j.dados)break;vs=vs.concat(j.dados);if(j.dados.length<200)break}}
+    let vs=p1.dados;if(vs.length===100){const mais=await Promise.all([2,3,4,5,6].map(pg));for(const j of mais){if(!j||!j.dados)break;vs=vs.concat(j.dados);if(j.dados.length<100)break}}
     return {D:new Map(deps.dados.map(d=>[d.id,d])),vs}})();
   // Autor(a) da semana: "Redação Final" aprovada = proposta aprovada no plenário
   camBase.then(async b=>{if(!b)return done('C','pos');const {D,vs}=b;
@@ -1028,19 +1028,21 @@ renderQuiz();
       const id=+String(au.uri||'').split('/').pop();const d=D.get(id);const outros=Math.max(0,((a&&a.dados)||[]).length-1);
       return {data:c.v.data,pid:c.pid,idn:`${pd.siglaTipo} ${pd.numero}/${pd.ano}`,e:pd.ementa||'',nome:d?d.nome:au.nome,pt:d?`${d.siglaPartido}/${d.siglaUf}`:'',foto:d?d.urlFoto:`https://www.camara.leg.br/internet/deputado/bandep/${id}.jpg`,url:`https://www.camara.leg.br/deputados/${id}`,outros,aid:id}})).filter(Boolean);
     done('C','pos',escolhePos(info))}).catch(e=>{console.warn('destaques câmara',e);done('C','pos')});
-  // Ausências: votações nominais (as que têm placar "Sim: N")
-  camBase.then(async b=>{if(!b)return done('C','aus');const {D,vs}=b;
-    const nom=vs.filter(v=>/Sim:\s*\d+/.test(v.descricao||''));
-    const listas=(await pool(nom,6,async v=>{const j=await J(`${CA}/votacoes/${v.id}/votos`);return j&&j.dados&&j.dados.length>50?{v,ids:new Set(j.dados.map(x=>x.deputado_&&x.deputado_.id))}:null})).filter(Boolean)
-      .sort((a,b)=>(a.v.dataHoraRegistro||a.v.data).localeCompare(b.v.dataHoraRegistro||b.v.data));
+  // Ausências: presença registrada nas sessões deliberativas do plenário já encerradas
+  camBase.then(async b=>{if(!b)return done('C','aus');const {D}=b;
+    const ini=d30.slice(0,4)===hoje.slice(0,4)?d30:hoje.slice(0,4)+'-01-01';
+    const ev=await J(`${CA}/eventos?idOrgao=180&dataInicio=${ini}&dataFim=${hoje}&itens=100`);
+    const ses=((ev&&ev.dados)||[]).filter(e=>/Deliberativa/.test(e.descricaoTipo||'')&&!/Não Deliberativa/.test(e.descricaoTipo||'')&&/Encerrad/i.test(e.situacao||''));
+    const listas=(await pool(ses,4,async e=>{const j=await J(`${CA}/eventos/${e.id}/deputados`);return j&&j.dados&&j.dados.length>50?{e,ids:new Set(j.dados.map(x=>x.id))}:null})).filter(Boolean)
+      .sort((a,b)=>a.e.dataHoraInicio.localeCompare(b.e.dataHoraInicio));
     if(listas.length<3)return done('C','aus');
-    // conta a partir da 1ª votação em que o(a) deputado(a) aparece (evita contar contra quem assumiu o mandato no meio do período)
+    // conta a partir da 1ª sessão em que o(a) deputado(a) aparece (evita contar contra quem assumiu o mandato no meio do período)
     const rank=[];for(const d of D.values()){const i0=listas.findIndex(l=>l.ids.has(d.id));const tot=i0<0?listas.length:listas.length-i0;
       const falt=i0<0?listas.length:listas.slice(i0).filter(l=>!l.ids.has(d.id)).length;rank.push({d,falt,tot})}
     rank.sort((a,b)=>b.falt-a.falt||b.falt/b.tot-a.falt/a.tot||a.d.nome.localeCompare(b.d.nome));
     const top=rank[0];if(!top||!top.falt)return done('C','aus');
-    done('C','aus',{nome:top.d.nome,pt:`${top.d.siglaPartido}/${top.d.siglaUf}`,foto:top.d.urlFoto,url:`https://www.camara.leg.br/deputados/${top.d.id}`,falt:top.falt,tot:top.tot,
-      media:rank.reduce((s,r)=>s+r.falt,0)/rank.length,emp:rank.filter(r=>r.falt===top.falt&&r!==top).map(r=>r.d.nome),n:listas.length,desde:listas[0].v.data})}).catch(e=>{console.warn('destaques câmara',e);done('C','aus')});
+    done('C','aus',{nome:top.d.nome,pt:`${top.d.siglaPartido}/${top.d.siglaUf}`,foto:top.d.urlFoto,url:`https://www.camara.leg.br/deputados/${top.d.id}`,falt:top.falt,tot:top.tot,un:'sessões',
+      media:rank.reduce((s,r)=>s+r.falt,0)/rank.length,emp:rank.filter(r=>r.falt===top.falt&&r!==top).map(r=>r.d.nome),n:listas.length,desde:listas[0].e.dataHoraInicio.slice(0,10)})}).catch(e=>{console.warn('destaques câmara',e);done('C','aus')});
 
   // ---------- Senado ----------
   (async()=>{
@@ -1074,7 +1076,7 @@ renderQuiz();
   const REGRA={
     posC:j=>`Regra: autor(a) principal da proposta aprovada mais recentemente no plenário da Câmara ${j===7?'nos últimos 7 dias':'nos últimos 30 dias (não houve nos últimos 7)'}. Fonte: Dados Abertos da Câmara.`,
     posS:j=>`Regra: autor(a) principal da proposta aprovada mais recentemente em votação nominal no plenário do Senado ${j===7?'nos últimos 7 dias':'nos últimos 30 dias (não houve nos últimos 7)'}. Fonte: Dados Abertos do Senado.`,
-    ausC:n=>`Regra: quem mais deixou de registrar voto nas ${n} votações nominais do plenário dos últimos 30 dias, contando a partir da primeira votação de que participou no período. Os dados abertos da Câmara não mostram justificativas, então a ausência pode ter motivo (missão oficial, licença médica, outra atividade do mandato). Fonte: Dados Abertos da Câmara.`,
+    ausC:n=>`Regra: quem mais faltou às ${n} sessões deliberativas do plenário dos últimos 30 dias, pela lista oficial de presença, contando a partir da primeira sessão de que participou no período. Os dados abertos da Câmara não mostram justificativas, então a falta pode ter motivo (missão oficial, licença médica, outra atividade do mandato). Fonte: Dados Abertos da Câmara.`,
     ausS:n=>`Regra: quem mais aparece como "não compareceu" nas ${n} votações nominais do plenário dos últimos 30 dias. Licenças, missões e atividade parlamentar registradas pelo Senado não contam como ausência. Pode haver justificativa ainda não registrada. Fonte: Dados Abertos do Senado.`};
   const posDet=o=>{const casa=o.casa,x=o.pos,c=el('div','dq-det');
     const lab=el('div','lab');lab.append(el('span','c '+casa,`${NOME[casa]} · ${x.janela===7?'Autor(a) da semana':'Autor(a) do mês'}`),el('span',null,`aprovada em ${fds(x.data)}`));c.append(lab,pessoa(x,casa));
@@ -1085,7 +1087,7 @@ renderQuiz();
     const ac=el('div','acts');ac.append(link('Perfil ↗',x.url),link('Proposta ↗',fonte({casa,pid:x.pid}),'pri'));c.append(ac);return c};
   const ausDet=o=>{const casa=o.casa,x=o.aus,c=el('div','dq-det');
     const lab=el('div','lab');lab.append(el('span','c '+casa,`${NOME[casa]} · Mais ausências`),el('span',null,`desde ${fds(x.desde)}`));c.append(lab,pessoa(x,casa));
-    const n=el('div','dq-num');n.append(el('div','big',String(x.falt)),el('span',null,`de ${x.tot} votações nominais sem registrar voto · média da Casa: ${x.media.toLocaleString('pt-BR',{maximumFractionDigits:1})}`));c.append(n);
+    const n=el('div','dq-num');n.append(el('div','big',String(x.falt)),el('span',null,`de ${x.tot} ${x.un==='sessões'?'sessões deliberativas sem presença registrada':'votações nominais sem registrar voto'} · média da Casa: ${x.media.toLocaleString('pt-BR',{maximumFractionDigits:1})}`));c.append(n);
     if(x.emp.length)c.append(el('p','muted',`Empatado(a) com ${x.emp.length>3?x.emp.slice(0,3).map(nomeP).join(', ')+` e mais ${x.emp.length-3}`:x.emp.map(nomeP).join(', ').replace(/, ([^,]*)$/,' e $1')}.`));
     c.append(el('p','dq-aviso',REGRA['aus'+casa](x.n)));
     const ac=el('div','acts');ac.append(link('Perfil oficial ↗',x.url,'pri'));c.append(ac);return c};
@@ -1094,14 +1096,14 @@ renderQuiz();
   const abrirDQ=node=>{dlg.lastChild.replaceChildren(node);dlg.showModal()};
   const face=(o,neg)=>{const x=neg?o.aus:o.pos;const b=el('button','dq-face'+(neg?' neg':''));b.type='button';
     const ph=el('span','dq-ph');ph.append(img(x.foto,x.nome));const i=el('span','dq-ico');i.append(ic(neg?'_aus':'_star'));ph.append(i);
-    const tx=el('span','dq-tx');const sub=el('span','dq-sub');sub.append(el('span','c '+o.casa),document.createTextNode(neg?`${x.falt} de ${x.tot} votações`:x.idn.replace(/\/\d{4}$/,'')));
+    const tx=el('span','dq-tx');const sub=el('span','dq-sub');sub.append(el('span','c '+o.casa),document.createTextNode(neg?`${x.falt} de ${x.tot} ${x.un||'votações'}`:x.idn.replace(/\/\d{4}$/,'')));
     tx.append(el('span','dq-nm',curtoNome(x.nome)),sub);b.append(ph,tx);
-    b.setAttribute('aria-label',neg?`${nomeP(x.nome)}, ${NOME[o.casa]}: mais ausências, ${x.falt} de ${x.tot} votações. Ver detalhes`:`${nomeP(x.nome)}, ${NOME[o.casa]}: autor(a) de ${x.idn}, aprovada em ${fds(x.data)}. Ver detalhes`);
+    b.setAttribute('aria-label',neg?`${nomeP(x.nome)}, ${NOME[o.casa]}: mais ausências, ${x.falt} de ${x.tot} ${x.un||'votações'}. Ver detalhes`:`${nomeP(x.nome)}, ${NOME[o.casa]}: autor(a) de ${x.idn}, aprovada em ${fds(x.data)}. Ver detalhes`);
     b.onclick=()=>abrirDQ(neg?ausDet(o):posDet(o));return b};
   $('dqRegras').onclick=()=>{const c=el('div','dq-det');c.append(el('p','h','Como escolhemos os destaques'),
     el('p',null,'Ninguém escolhe a dedo: os nomes saem de uma regra fixa aplicada aos dados abertos oficiais, atualizados quando você abre a página.'),
     el('p','dq-aviso','Contorno verde · Autor(a) da semana: autor(a) principal da proposta aprovada mais recentemente no plenário nos últimos 7 dias (30, se não houver). No Senado, só aprovações em votação nominal.'),
-    el('p','dq-aviso','Contorno laranja · Mais ausências: quem mais deixou de votar nas votações nominais do plenário dos últimos 30 dias. No Senado, licenças e missões registradas não contam. Na Câmara, os dados não mostram justificativas, então uma ausência pode ter motivo.'));abrirDQ(c)};
+    el('p','dq-aviso','Contorno laranja · Mais ausências nos últimos 30 dias. Câmara: faltas às sessões deliberativas do plenário, pela lista oficial de presença; os dados não mostram justificativas, então uma falta pode ter motivo. Senado: quem mais aparece como "não compareceu" nas votações nominais; licenças e missões registradas não contam.'));abrirDQ(c)};
   const sk=cls=>el('span','dq-sk'+(cls?' '+cls:''));
   window.renderDQ=redraw=()=>{const cs=casa?[casa]:['C','S'];
     const top=el('div','dq-pos'),bot=el('div','dq-neg');
