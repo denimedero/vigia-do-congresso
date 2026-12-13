@@ -169,11 +169,22 @@ footer{font-size:.8rem;color:var(--muted);padding:26px 6px 0;max-width:80ch}
 .hero{display:grid;grid-template-columns:2fr 1fr 1fr;gap:var(--gap)}
 @media (max-width:1100px){.hero{grid-template-columns:1fr 1fr}.hero .card:first-child{grid-column:1/-1}}
 @media (max-width:640px){.hero{grid-template-columns:1fr}}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:auto}
-@media (max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kpi .big{font-size:clamp(2.4rem,4.4vw,3.4rem)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-top:auto;flex:1;align-content:end}
+.kpi{padding:14px 14px 12px 0;border-top:1px solid var(--dark-line);display:flex;flex-direction:column}
+.kpi:nth-child(2n){padding-left:16px;border-left:1px solid var(--dark-line)}
+.card:not(.dark) .kpi{border-color:var(--line)}
+.kpi .big{font-size:clamp(3rem,6.4vw,5.2rem);margin:0}
+.kq{display:flex;gap:12px;flex-wrap:wrap;font-size:.72rem;color:var(--dark-muted);margin-top:8px}
+.card:not(.dark) .kq{color:var(--muted)}
+.kq .c::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--camara);margin-right:5px;vertical-align:1px}
+.kq .c.S::before{background:var(--senado)}
+.kbar{height:3px;border-radius:2px;background:var(--senado);margin-top:6px;overflow:hidden;max-width:220px}
+.kbar i{display:block;height:100%;background:var(--camara)}
+@media (max-width:1100px){.kq{font-size:.64rem;gap:8px;flex-wrap:nowrap;white-space:nowrap}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi:nth-child(n){padding-left:14px;border-left:1px solid var(--dark-line)}.kpi:first-child{padding-left:0;border-left:0}.kpi .big{font-size:clamp(2.6rem,5vw,3.4rem)}}
+@media (max-width:640px){.kq{font-size:.64rem;gap:8px;flex-wrap:nowrap;white-space:nowrap}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(n){padding-left:0;border-left:0}.kpi:nth-child(2n){padding-left:14px;border-left:1px solid var(--dark-line)}.kpi .big{font-size:2.6rem}}
 .kpi span{display:block;font-size:.78rem;color:var(--dark-muted);margin-top:4px}
 .card:not(.dark) .kpi span{color:var(--muted)}
+.kpi .kq span{display:inline;margin-top:0;font-size:inherit;color:inherit}
 .hero h2{font:300 clamp(1.5rem,2.6vw,2rem)/1.15 var(--font);margin:0;letter-spacing:-.01em}
 .datebox{display:flex;align-items:baseline;gap:10px}
 .datebox .big{font-size:clamp(3rem,6vw,4.4rem)}
@@ -398,7 +409,7 @@ body{overscroll-behavior-x:none}
   <div class="today"><time id="hoje"></time><span class="upd" id="hojeDados"><i></i><span id="hojeDadosTxt"></span></span></div>
     <div class="hero">
     <article class="card dark">
-      <div class="lab"><span>Desde meados de outubro</span><span id="heroUpd"></span></div>
+      <div class="lab"><span id="kpiDesde">Desde meados de outubro</span><span id="heroUpd"></span></div>
       <h2>O Congresso em números</h2>
       <div class="kpis" id="kpis"></div>
     </article>
@@ -418,7 +429,7 @@ body{overscroll-behavior-x:none}
     </div>
     <article class="card dq" id="dq" aria-labelledby="dqT">
       <div class="lab"><span id="dqT">Destaques</span><button class="dq-regras" type="button" id="dqRegras">Regras</button></div>
-      <div class="dq-faces" id="dqBox"></div>
+      <div class="dq-faces" id="dqBox"><div class="dq-pos"><span class="dq-sk"></span><span class="dq-sk"></span></div><div class="dq-sep">Mais ausências · 30 dias</div><div class="dq-neg"><span class="dq-sk row"></span><span class="dq-sk row"></span></div></div>
     </article>
   </div>
 
@@ -795,7 +806,12 @@ function filters(){
   $('temas').replaceChildren(...Object.entries(n).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'pt')).map(([t,c])=>fbtn(t,c,tema===t,()=>{tema=tema===t?'':t;render()},t)));
 }
 function kpis(){const ap=votes.filter(v=>v.res==='A').length,rj=votes.filter(v=>v.res==='R').length;
-  $('kpis').replaceChildren(...[[votes.length,'votações'],[ap,'aprovadas'],[rj,'rejeitadas'],[props.length,'propostas novas']].map(([b,s])=>{const d=el('div','kpi');d.append(el('div','big',nf(b)),el('span',null,s));return d}));
+  const por=(arr,f)=>['C','S'].map(c=>arr.filter(o=>o.casa===c&&f(o)).length);const T=()=>true;
+  $('kpis').replaceChildren(...[[votes,T,'votações'],[votes,v=>v.res==='A','aprovadas'],[votes,v=>v.res==='R','rejeitadas'],[props,T,'propostas novas']].map(([arr,f,s])=>{const [c,se]=por(arr,f);
+    const d=el('div','kpi');d.append(el('div','big',nf(c+se)),el('span',null,s));const q=el('div','kq');
+    q.append(el('span','c C',`Câmara ${nf(c)}`),el('span','c S',`Senado ${nf(se)}`));d.append(q);
+    const bar=el('div','kbar');const i=el('i');i.style.width=(c+se?c/(c+se)*100:0)+'%';bar.append(i);d.append(bar);return d}));
+  {const ds=[...votes,...props].map(o=>o.d).filter(Boolean).sort();if(ds.length)$('kpiDesde').textContent=`Desde ${fds(ds[0])}`}
   let hoje;try{hoje=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'})}catch(e){hoje=new Date().toISOString().slice(0,10)}if(window.PROX_LIVE)return;const dias=Math.round((Date.parse('2026-11-23')-Date.parse(hoje))/864e5);$('emDias').textContent=dias>1?`em ${dias} dias`:dias===1?'amanhã':dias===0?'hoje':'já passou';
 }
 function render(){filters();kpis();if(window.renderDQ)renderDQ();
@@ -871,9 +887,10 @@ renderQuiz();
 
 /* Atualização ao vivo: funciona quando a página está hospedada em um site próprio.
    Se o navegador bloquear a consulta, o retrato acima continua valendo. */
-(async()=>{
+window.LIVE1=(async()=>{
   const CA='https://dadosabertos.camara.leg.br/api/v2',SE='https://legis.senado.leg.br/dadosabertos';
-  const get=async u=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(u,{headers:{Accept:'application/json'},signal:c.signal});if(!r.ok)throw 0;return {j:await r.json(),total:r.headers.get('x-total-count')}}finally{clearTimeout(t)}};
+  const get1=async u=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(u,{headers:{Accept:'application/json'},signal:c.signal});if(!r.ok)throw 0;return {j:await r.json(),total:r.headers.get('x-total-count')}}finally{clearTimeout(t)}};
+  const get=async u=>{for(let k=0;;k++){try{return await get1(u)}catch(e){if(k>=2)throw e;await new Promise(r=>setTimeout(r,800*(k+1)))}}};
   const pool=async(a,n,fn)=>{const out=[];let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<a.length){const k=i++;try{out[k]=await fn(a[k])}catch(e){out[k]=null}}}));return out};
   const ago=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
   try{
@@ -993,6 +1010,8 @@ renderQuiz();
    Positivo: autor(a) de proposta aprovada no plenário nos últimos 7 dias (se não houver, 30 dias).
    Ausências: quem mais deixou de votar nas votações nominais do plenário nos últimos 30 dias. */
 (async()=>{const box=$('dqBox');try{
+  /* espera a carga principal (votações e propostas) para não disputar a conexão com ela */
+  await Promise.race([window.LIVE1,new Promise(r=>setTimeout(r,9000))]).catch(()=>{});
   const CA='https://dadosabertos.camara.leg.br/api/v2',SE='https://legis.senado.leg.br/dadosabertos';
   const J=async u=>{for(let k=0;k<3;k++){try{const c=new AbortController();const t=setTimeout(()=>c.abort(),20000);const r=await fetch(u,{headers:{Accept:'application/json'},signal:c.signal});clearTimeout(t);if(r.ok)return await r.json()}catch(e){}await new Promise(r=>setTimeout(r,700*(k+1)))}return null};
   const pool=async(a,n,fn)=>{const out=[];let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<a.length){const k=i++;try{out[k]=await fn(a[k])}catch(e){out[k]=null}}}));return out};
