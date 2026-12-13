@@ -339,13 +339,13 @@ body{overscroll-behavior-x:none}
 .dq{gap:10px}
 .dq-regras{font:400 .72rem var(--font);letter-spacing:.02em;text-transform:none;color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .dq-faces{display:flex;flex-direction:column;gap:8px;flex:1}
-.dq-pos{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
+.dq-pos{display:flex;flex-direction:column;gap:4px}
 .dq-neg{display:flex;flex-direction:column;gap:2px}
 .dq-sep{font-size:.66rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin-top:auto}
-.dq-face{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:none;border:0;border-radius:14px;padding:6px 4px;cursor:pointer;color:inherit;font:inherit;min-width:0}
+.dq-face{display:flex;flex-direction:row;align-items:flex-start;gap:12px;text-align:left;background:none;border:0;border-radius:14px;padding:6px;cursor:pointer;color:inherit;font:inherit;min-width:0;width:100%}
 .dq-face:hover{background:var(--page)}
-.dq-tx{display:flex;flex-direction:column;gap:2px;min-width:0;max-width:100%}
-.dq-ph{position:relative;width:76px;height:76px;flex:none;border-radius:50%;box-shadow:0 0 0 2.5px var(--card-2),0 0 0 5px var(--sim)}
+.dq-tx{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.dq-ph{position:relative;width:60px;height:60px;margin:4px 0 0 4px;flex:none;border-radius:50%;box-shadow:0 0 0 2.5px var(--card-2),0 0 0 5px var(--sim)}
 .dq-face.neg .dq-ph{box-shadow:0 0 0 2px var(--card-2),0 0 0 3.5px var(--nao)}
 .dq-ph .foto{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--page);font:400 1rem var(--font);color:var(--muted)}
 .dq-ph img.foto{object-fit:cover;object-position:50% 14%}
@@ -353,15 +353,19 @@ body{overscroll-behavior-x:none}
 .dq-face.neg .dq-ico{width:16px;height:16px;right:-4px;bottom:-3px;background:var(--nao)}
 .dq-ico .ico{width:13px;height:13px;stroke-width:2.4}
 .dq-face.neg .dq-ico .ico{width:9px;height:9px}
-.dq-nm{font-size:.9rem;line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dq-nm{font-size:.95rem;line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dq-what{font-size:.78rem;line-height:1.35;color:var(--soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dq-what b{font-weight:500;color:var(--ink)}
+.dq-more{font-size:.74rem;color:var(--ink);text-decoration:underline;text-underline-offset:2px;margin-top:2px}
+.dq-face.neg .dq-what{-webkit-line-clamp:2;font-size:.72rem;color:var(--muted)}
 .dq-sub{font-size:.64rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dq-sub .c::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--camara);margin-right:4px;vertical-align:1px}
 .dq-sub .c.S::before{background:var(--senado)}
-.dq-face.neg{flex-direction:row;text-align:left;gap:12px;padding:5px 6px}
-.dq-face.neg .dq-ph{width:36px;height:36px}
+.dq-face.neg{align-items:center;padding:5px 6px}
+.dq-face.neg .dq-ph{width:36px;height:36px;margin:0}
 .dq-face.neg .dq-nm{font-size:.82rem}
 .dq-face.neg .dq-ph .foto{font-size:.7rem}
-.dq-sk{height:124px;border-radius:14px;background:var(--page);animation:dqp 1.2s ease-in-out infinite alternate}
+.dq-sk{height:96px;border-radius:14px;background:var(--page);animation:dqp 1.2s ease-in-out infinite alternate}
 .dq-sk.row{height:40px}
 @keyframes dqp{to{opacity:.45}}
 @media (prefers-reduced-motion:reduce){.dq-sk{animation:none}}
@@ -1021,7 +1025,7 @@ window.LIVE1=(async()=>{
   const cap=t=>{t=(t||'').replace(/\s+/g,' ').trim();return t.charAt(0).toUpperCase()+t.slice(1)};
   const curto=(t,n)=>{t=cap(t);return t.length>n?t.slice(0,n).replace(/\s+\S*$/,'')+'…':t};
   const nomeP=n=>(n||'').toLowerCase().replace(/(^|[\s-])(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Da|De|Do|Das|Dos|E)\b/g,w=>w.toLowerCase());
-  const resumo=(casa,pid,e)=>{const v=(votes||[]).concat(props||[]).find(o=>o.casa===casa&&String(o.pid||o.id)===String(pid));return v&&v.h&&v.h!==v.e?v.h:curto(e,150)};
+  const resumo=(casa,pid,e,n)=>{const v=(votes||[]).concat(props||[]).find(o=>o.casa===casa&&String(o.pid||o.id)===String(pid));if(v&&v.h&&v.h!==v.e)return v.h;try{if(typeof enxuto==='function'){const x=enxuto(e);if(x)return x}}catch(_){}return curto(e,n||150)};
 
   // Estado: cada parte aparece assim que fica pronta (null = carregando, false = sem dados)
   const ST={C:{pos:null,aus:null},S:{pos:null,aus:null}};let redraw=()=>{};
@@ -1115,9 +1119,12 @@ window.LIVE1=(async()=>{
   const abrirDQ=node=>{dlg.lastChild.replaceChildren(node);dlg.showModal()};
   const face=(o,neg)=>{const x=neg?o.aus:o.pos;const b=el('button','dq-face'+(neg?' neg':''));b.type='button';
     const ph=el('span','dq-ph');ph.append(img(x.foto,x.nome));const i=el('span','dq-ico');i.append(ic(neg?'_aus':'_star'));ph.append(i);
-    const tx=el('span','dq-tx');const sub=el('span','dq-sub');sub.append(el('span','c '+o.casa),document.createTextNode(neg?`${x.falt} de ${x.tot} ${x.un||'votações'}`:x.idn.replace(/\/\d{4}$/,'')));
-    tx.append(el('span','dq-nm',curtoNome(x.nome)),sub);b.append(ph,tx);
-    b.setAttribute('aria-label',neg?`${nomeP(x.nome)}, ${NOME[o.casa]}: mais ausências, ${x.falt} de ${x.tot} ${x.un||'votações'}. Ver detalhes`:`${nomeP(x.nome)}, ${NOME[o.casa]}: autor(a) de ${x.idn}, aprovada em ${fds(x.data)}. Ver detalhes`);
+    const tx=el('span','dq-tx');const sub=el('span','dq-sub');sub.append(el('span','c '+o.casa,NOME[o.casa]),document.createTextNode(neg?'':` · ${fds(x.data)}`));
+    const nm=el('span','dq-nm',curtoNome(x.nome));
+    if(neg){tx.append(nm,el('span','dq-what',o.casa==='C'?`Faltou a ${x.falt} de ${x.tot} sessões de votação`:`Não compareceu a ${x.falt} de ${x.tot} votações`))}
+    else{const w=el('span','dq-what');w.append(el('b',null,`Autor(a) do ${x.idn.replace(/\/\d{4}$/,'')}: `),document.createTextNode(resumo(o.casa,x.pid,x.e,80)));tx.append(sub,nm,w,el('span','dq-more','Saiba mais ›'))}
+    b.append(ph,tx);
+    b.setAttribute('aria-label',neg?`${nomeP(x.nome)}, ${NOME[o.casa]}: mais ausências, ${x.falt} de ${x.tot} ${x.un||'votações'}. Saiba mais`:`${nomeP(x.nome)}, ${NOME[o.casa]}: autor(a) de ${x.idn}, aprovada em ${fds(x.data)}. Saiba mais`);
     b.onclick=()=>abrirDQ(neg?ausDet(o):posDet(o));return b};
   $('dqRegras').onclick=()=>{const c=el('div','dq-det');c.append(el('p','h','Como escolhemos os destaques'),
     el('p',null,'Ninguém escolhe a dedo: os nomes saem de uma regra fixa aplicada aos dados abertos oficiais, atualizados quando você abre a página.'),
