@@ -222,6 +222,11 @@ footer{font-size:.8rem;color:var(--muted);padding:26px 6px 0;max-width:80ch}
 @media (max-width:900px){.bento.props{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.bento.props{grid-template-columns:minmax(0,1fr)}}
 .card.prop .h{font-size:1.02rem}
+.card>.h{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.more .in .ofc{font-size:.78rem}
+.plist button.pit{all:unset;cursor:pointer;display:block;border-radius:6px}
+.plist button.pit:hover b,.plist button.pit:focus-visible b{text-decoration:underline;text-underline-offset:3px}
+.plist button.pit:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .plist li{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;color:var(--soft)}
 .plist li .ico{margin-top:1px;color:var(--ink)}
@@ -619,6 +624,48 @@ const V=[
 ];
 const DECISAO={};
 const resumo=o=>o.r||'';
+/* Resumo curto de uma ementa oficial, feito no navegador por regras simples, para os itens que chegam ao vivo
+   (os conhecidos já têm manchete escrita à mão). Tira a parte jurídica ("Altera a Lei nº ..., de ..., para")
+   e fica com o objetivo, em até ~90 letras. O texto oficial completo continua em "Entenda" e no detalhe. */
+const VERBO={dispor:'dispõe',propor:'propõe',impor:'impõe',compor:'compõe',repor:'repõe',prever:'prevê',ver:'vê',ter:'tem',manter:'mantém',obter:'obtém',
+  conter:'contém',deter:'detém',fazer:'faz',dar:'dá',proibir:'proíbe',construir:'constrói',destruir:'destrói',ouvir:'ouve',pedir:'pede',medir:'mede',ir:'vai'};
+const conj=v=>{const l=v.toLowerCase();return VERBO[l]||(/uzir$/.test(l)?l.slice(0,-2):/uir$/.test(l)?l.slice(0,-1):/ear$/.test(l)?l.slice(0,-2)+'ia':/ar$/.test(l)?l.slice(0,-2)+'a':/[ei]r$/.test(l)?l.slice(0,-2)+'e':null)};
+const nf1=n=>(Math.round(n*10)/10).toLocaleString('pt-BR');
+const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
+function enxuto(e,max=90){
+  let t=(e||'').replace(/\s+/g,' ').trim();if(!t)return'';
+  if(t===t.toUpperCase())t=t.charAt(0)+t.slice(1).toLowerCase();
+  for(let i=0;i<2;i++)t=t.replace(/\s*\([^()]*\)/g,'');
+  t=t.replace(/[,;]?\s*e dá outras providências\.?/gi,'').replace(/,?\s*para os fins que (especifica|menciona)\.?/gi,'')
+     .replace(/,?\s*(assinado|celebrado|firmado)s? em [^;]*$/i,'')
+     .replace(/,?\s+de \d{1,2}º? de [a-zç]+ de \d{4}/gi,'').replace(/,\s*de \d{4}\b/g,'')
+     .replace(/\bn[º°o]\.?\s*(?=\d)/gi,'').replace(/\bConstituição Federal\b/g,'Constituição')
+     .replace(/\b(?:[oa] )?(?:Governo da )?República Federativa do Brasil\b/g,'o Brasil')
+     .replace(/\bSistema Único de Saúde(\s*[-–]\s*SUS)?/g,'SUS').replace(/\bno âmbito do SUS\b/g,'no SUS')
+     .replace(/^Aprova o texto d[oa] /i,m=>'Aprova '+(/do $/i.test(m)?'o ':'a '));
+  // Acordos internacionais: "Acordo Brasil–Guiana: cooperação em defesa"
+  let a=t.match(/^Aprova (?:o|a) (Acordo|Tratado|Convenção|Protocolo|Memorando)\b.*?\bentre (?:o|a) Brasil e (.+?) (?:sobre|para|relativ[oa]s? (?:a|à|ao)|em matéria de|no campo d[aeo]s?|na área d[aeo]s?) (.+)$/i);
+  if(a){const pais=a[2].replace(/^(?:o |a )?Governo d[aoe]s? /i,'').replace(/^(?:a |o )?(?:República|Reino|Estado|Principado|Grão-Ducado|Confederação|Federação)(?: [A-ZÀ-Ú][a-zà-ú]+)* d[aoe]s? /,'').replace(/^(?:a|o) /,'');
+    t=`${a[1]} Brasil–${pais}: ${a[3].replace(/\b([A-ZÀ-Ú])([a-zà-ú]+)/g,(w,x,y)=>x.toLowerCase()+y)}`}
+  // Créditos: "Crédito extraordinário de R$ 2 bi para o Ministério da Saúde"
+  const cr=t.match(/^Abre\b(.*?)crédito (extraordinário|especial|suplementar)(.*?)no valor (?:global )?de R\$\s*([\d.]+)(?:,\d+)?/i);
+  if(cr){const v=+cr[4].replace(/\./g,'');const val=v>=1e9?`R$ ${nf1(v/1e9)} bi`:v>=1e6?`R$ ${nf1(v/1e6)} mi`:`R$ ${cr[4]}`;
+    const fav=((cr[1]+cr[3]).match(/em favor d([aoe]s?) ([^,]+)/i)||[]);t=`Crédito ${cr[2].toLowerCase()} de ${val}`+(fav[2]?` para ${fav[1]==='e'?'':(fav[1]+' ')}${fav[2]}`:'')}
+  // "Altera ... , para X" → "X"
+  const m=t.match(/^(altera|alteram|acrescenta|acrescentam|acresce|modifica|inclui|insere|dá nova redação|revoga|introduz|disciplina)\b.*?(?:,\s*|\s+)(?:para|a fim de|com o (?:objetivo|fim|intuito) de|com vistas a)\s+(.+)$/i);
+  if(m&&m[2].length>12)t=m[2];
+  else if(/^(altera|alteram|modifica)\b/i.test(t))t=t.replace(/^\S+/,'Muda');
+  // "dispor sobre a X" / "Dispõe sobre a X" → "X"
+  t=t.replace(/^(?:dispor|dispõe|dispõem|versar|tratar)\s+(?:sobre|acerca d[eoa]s?|de)\s+(?:(?:a|o|as|os)\s+)?/i,'');
+  t=t.replace(/^que\s+/i,'');
+  // verbo no infinitivo vira 3ª pessoa: "estabelecer prazo" → "Estabelece prazo"
+  t=t.replace(/^([a-zà-ú]+)(?=\s)/i,w=>/(ar|er|ir|or)$/i.test(w)&&w.length>3&&!/^(sobre|maior|menor|melhor|pior|valor|setor|servidor|exterior|interior|lugar|par|mulher|poder|dever|prazer)$/i.test(w)?conj(w)||w:w);
+  t=t.split(/;\s/)[0].replace(/[.;:,\s]+$/,'');
+  t=cap1(t);
+  if(t.length>max){const cut=t.slice(0,max);const b=Math.max(cut.lastIndexOf(', '),cut.search(/ e (?:a|o|as|os) (?!.* e (?:a|o|as|os) )/));
+    if(b>max*.5){t=cut.slice(0,b).replace(/[,;:\s]+$/,'')+'…';return t}
+    t=t.slice(0,max).replace(/\s+\S*$/,'').replace(/[,;:]?\s+(de|da|do|das|dos|a|o|as|os|e|ou|em|no|na|nos|nas|para|com|por|ao|à|aos|às|que|sobre|entre|pela|pelo|um|uma)$/i,'').replace(/[,;:\s]+$/,'')+'…'}
+  return t}
 const temaDe=o=>o.t||'';
 function voters(o){return o.voters||null}
 // Manchetes curtas (bater o olho). Chave: casa+id; para votações com mais de um cartão, a ordem no array V.
@@ -740,12 +787,14 @@ function voteCard(o){const c=el('article','card'+(o.hl?' dark wide feat':''));
     if(o.voters)votersUI(c,o.voters)}
   const d=el('details','more');d.append(el('summary',null,'Entenda'));const inn=el('div','in');
   if(o.r)inn.append(el('p',null,o.r));if(o.dec)inn.append(el('p','dec',o.dec));
-  const of=el('p','muted','Texto oficial: '+(o.what||''));inn.append(of);
+  if(o.e)inn.append(el('p','muted ofc','Ementa oficial: '+cap1(o.e)));
+  const of=el('p','muted ofc',(o.e?'O que foi votado: ':'Texto oficial: ')+(o.what||''));inn.append(of);
   if(o.steps&&o.steps.length){const ol=el('ol','steps');o.steps.forEach(s=>ol.append(el('li',null,s[0])));inn.append(ol)}
   d.append(inn);c.append(d,el('div','grow'),acts(o));return c}
 
 function propCard(o){const c=el('article','card prop');c.append(head(o,fds(o.d)),el('p','h',o.h),meta(o,[]));
-  const d=el('details','more');d.append(el('summary',null,'Entenda'));const inn=el('div','in');inn.append(el('p',null,o.r));
+  const d=el('details','more');d.append(el('summary',null,'Entenda'));const inn=el('div','in');if(o.r)inn.append(el('p',null,o.r));
+  if(o.e)inn.append(el('p','muted ofc','Ementa oficial: '+cap1(o.e)));
   if(o.au)inn.append(el('p','muted','Autoria: '+o.au));if(o.sit)inn.append(el('p','muted','Situação: '+sent(o.sit)));d.append(inn);
   c.append(d,el('div','grow'),acts(o));return c}
 
@@ -870,7 +919,7 @@ window.LIVE1=(async()=>{
     props=[...cp,...sps].sort((a,b)=>b.d.localeCompare(a.d));
     votes=[...cvs,...svs].sort((a,b)=>b.d.localeCompare(a.d));
     const K=o=>o.casa+(o.pid||o.id),snap=new Map([...P,...V].map(o=>[K(o),o]));
-    [...props,...votes].forEach(o=>{const x=snap.get(K(o));if(x){o.r=o.r||x.r;o.t=o.t||x.t;o.h=o.h||x.h}o.h=o.h||o.r||o.e;o.kind=o.what!==undefined?'v':'p'});
+    [...props,...votes].forEach(o=>{const x=snap.get(K(o));if(x){o.r=o.r||x.r;o.t=o.t||x.t;o.h=o.h||x.h}o.h=o.h||enxuto(o.e)||o.r;o.kind=o.what!==undefined?'v':'p'});
     setStatus(true);render();
   }catch(e){/* mantém o retrato */}
 })();
@@ -933,7 +982,8 @@ window.LIVE1=(async()=>{
     if(!o.data){a.append(el('p','muted','Nenhuma sessão de votação marcada nas próximas semanas.'));return a}
     if(!o.itens||!o.itens.length){a.append(el('p','muted',o.falhou?'Não conseguimos carregar a pauta agora. Veja a pauta completa no site oficial.':o.st==='ult'?'A próxima sessão de votação ainda não foi marcada.':'A pauta desta sessão ainda não foi divulgada.'));}
     else{const ul=el('ul','plist');const max=3;
-      const item=x=>{const li=el('li');li.append(ic('_doc'));const sp_=el('span');const b=el(x.url?'a':'b',null,x.idn);if(x.url){b.href=x.url;b.target='_blank';b.rel='noopener';b.style.fontWeight=500;b.style.color='inherit';b.style.textDecoration='none'}sp_.append(b,document.createTextNode(x.e?' · '+curto(x.e,70):''));li.append(sp_);return li};
+      const item=x=>{const li=el('li');li.append(ic('_doc'));const bt=el('button','pit');bt.type='button';bt.append(el('b',null,x.idn),document.createTextNode(x.e?' · '+enxuto(x.e,70):''));
+        bt.title='Ver o texto completo';bt.onclick=()=>abrir({tag:`${nome} · ${ROT[o.st]}`,idn:x.idn,sum:enxuto(x.e,140),txt:cap(x.e),ofc:true,url:x.url,nopainel:true});li.append(bt);return li};
       o.itens.slice(0,max).forEach(x=>ul.append(item(x)));a.append(ul);
       const resto=o.itens.slice(max);
       if(resto.length||o.req){const d=el('details','pauta-more');const n=resto.length;d.append(el('summary',null,[n?`+ ${n} ${n===1?'outro item':'outros itens'}`:'',o.req?`${o.req} ${o.req===1?'pedido':'pedidos'} de urgência`:''].filter(Boolean).join(' e ')+' ›'));
@@ -1112,10 +1162,10 @@ function buildTicker(){try{
     const quando=o.st==='agora'?`desde ${o.hora}`:`${fds(o.data)}${o.hora?', '+o.hora:''}`;
     if(o.st==='ult')continue;
     items.push({k:nome,b:`${ROT[o.st]}`,t:quando+(o.itens&&o.itens.length?` · ${o.itens.length} ${o.itens.length===1?'item':'itens'} na pauta`:''),go:'#pauta'});
-    (o.itens||[]).slice(0,6).forEach(x=>items.push({k:nome+' · pauta',b:x.idn,t:curto(x.e,90),d:{tag:`${nome} · ${ROT[o.st].toLowerCase()}`,idn:x.idn,txt:cap(x.e),url:x.url,ofc:true}}))}
+    (o.itens||[]).slice(0,6).forEach(x=>items.push({k:nome+' · pauta',b:x.idn,t:enxuto(x.e,90),d:{tag:`${nome} · ${ROT[o.st].toLowerCase()}`,idn:x.idn,sum:enxuto(x.e,140),txt:cap(x.e),url:x.url,ofc:true}}))}
   if(window.VOTES_LIVE&&typeof votes!=='undefined'){const lim=new Date(Date.now()-10*864e5).toISOString().slice(0,10);
-    votes.filter(v=>(v.d||'')>=lim&&v.res).slice(0,8).forEach(v=>items.push({k:NOME[v.casa]+' · votou',cls:v.res==='A'?'ok':'no',r:v.res==='A'?'✓ Aprovado':'✕ Rejeitado',b:v.idn,t:curto(v.h||v.e,90),
-      d:{tag:`${NOME[v.casa]} · votação de ${fds(v.d)}`,idn:v.idn,res:v.res,txt:v.h||v.e,r:v.r,placar:v.sim!=null?`${v.sim} Sim × ${v.nao} Não`:'',url:fonte(v),op:opinar(v)}}))}
+    votes.filter(v=>(v.d||'')>=lim&&v.res).slice(0,8).forEach(v=>items.push({k:NOME[v.casa]+' · votou',cls:v.res==='A'?'ok':'no',r:v.res==='A'?'✓ Aprovado':'✕ Rejeitado',b:v.idn,t:curto(v.h||enxuto(v.e),90),
+      d:{tag:`${NOME[v.casa]} · votação de ${fds(v.d)}`,idn:v.idn,res:v.res,txt:v.h||enxuto(v.e),r:v.r,oe:v.e,placar:v.sim!=null?`${v.sim} Sim × ${v.nao} Não`:'',url:fonte(v),op:opinar(v)}}))}
   if(!items.length)return;
   const tr=$('tkTrack');const mk=(hide)=>{const f=document.createDocumentFragment();items.forEach(it=>{const b=document.createElement('button');b.type='button';if(hide){b.tabIndex=-1;b.setAttribute('aria-hidden','true')}
     b.append(el('span','k',it.k));if(it.r)b.append(el('span',it.cls,it.r));b.append(el('b',null,it.b));if(it.t)b.append(el('span',null,it.t));
@@ -1128,10 +1178,12 @@ function abrir(d){const b=$('tkBody');b.replaceChildren();
   b.append(el('div','lab',d.tag));
   const h=el('p','h');h.append(el('b',null,d.idn));b.append(h);
   if(d.res)b.append(el('p',null,(d.res==='A'?'✓ Aprovado':'✕ Rejeitado')+(d.placar?' · '+d.placar:'')));
+  if(d.sum&&d.sum!==d.txt)b.append(el('p',null,d.sum));
   if(d.txt)b.append(el('p',d.ofc?'muted':null,(d.ofc?'Texto oficial: ':'')+d.txt));
   if(d.r&&d.r!==d.txt)b.append(el('p','muted',d.r));
+  if(d.oe&&d.oe!==d.txt)b.append(el('p','muted','Texto oficial: '+cap1(d.oe)));
   const ac=el('div','acts');if(d.op)ac.append(link('Opinar ↗',d.op));if(d.url)ac.append(link('Fonte ↗',d.url,'pri'));
-  const pa=el('a','btn','Ver no painel');pa.href=d.res?'#votacoes':'#pauta';pa.addEventListener('click',()=>$('tkDlg').close());ac.prepend(pa);b.append(ac);
+  const pa=el('a','btn','Ver no painel');pa.href=d.res?'#votacoes':'#pauta';pa.addEventListener('click',()=>$('tkDlg').close());if(!d.nopainel)ac.prepend(pa);b.append(ac);
   $('tkDlg').showModal()}
 $('tkClose').addEventListener('click',()=>$('tkDlg').close());
 $('tkDlg').addEventListener('click',e=>{if(e.target===$('tkDlg'))$('tkDlg').close()});
